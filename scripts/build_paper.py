@@ -153,7 +153,7 @@ def make_fig1_hierarchy_validation() -> tuple[str, float, float]:
         aucs.append(family_auc(s["similarity"])[m])
         ns.append(len(s["similarity"]["labels"]))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.05), gridspec_kw={"width_ratios": [1.05, 1.12], "wspace": 0.27})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.80), gridspec_kw={"width_ratios": [1.05, 1.12], "wspace": 0.27})
 
     # Left: AUC ladder
     y = np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.35])
@@ -276,7 +276,7 @@ def make_fig2_constellation() -> str:
     xy = xy - xy.mean(axis=0)
     xy = xy / (np.max(np.abs(xy)) * 1.08)
 
-    fig = plt.figure(figsize=(10.6, 5.15))
+    fig = plt.figure(figsize=(10.6, 4.75))
     ax = fig.add_axes([0.02, 0.04, 0.76, 0.92])
     ax.set_facecolor(AX_BG)
     for sp in ax.spines.values():
@@ -657,7 +657,22 @@ def make_fig5_output_only() -> str:
                 return v
         return n.split("-")[0]
 
-    # Compute exact SVG raw vs PC1-2 residual matrices
+    def _eval_full(models: list[str], mat) -> tuple[float, float]:
+        M = np.array([[np.nan if x is None else x for x in row] for row in mat], dtype=float)
+        f = np.array([_svg_vendor(m) for m in models])
+        iu_m = np.triu_indices(len(models), 1)
+        s = f[iu_m[0]] == f[iu_m[1]]
+        v = M[iu_m]
+        ok = np.isfinite(v)
+        auc_v = float(roc_auc_score(s[ok], v[ok]))
+        M2 = np.where(np.isfinite(M), M, -np.inf)
+        np.fill_diagonal(M2, -np.inf)
+        has_p = np.array([(f == fv).sum() > 1 for fv in f])
+        has_valid_nn = np.isfinite(M2.max(1)) & has_p
+        nn_v = float(np.mean(f[M2.argmax(1)][has_valid_nn] == f[has_valid_nn]))
+        return auc_v, nn_v
+
+    # Compute exact full-roster metrics for every output-only probe
     m_svg = svg_sim["models"]
     D_raw = np.array(svg_sim["views"]["dino"], dtype=float)
     D_pc2 = np.array(svg_res["views"]["dino_pc2"], dtype=float)
@@ -666,27 +681,24 @@ def make_fig5_output_only() -> str:
     same = fam[iu[0]] == fam[iu[1]]
     raw_v = D_raw[iu]
     pc2_v = D_pc2[iu]
-    svg_raw_auc = float(roc_auc_score(same, raw_v))
-    svg_pc2_auc = float(roc_auc_score(same, pc2_v))
+    svg_raw_auc, svg_raw_nn = _eval_full(m_svg, D_raw)
+    svg_pc2_auc, svg_pc2_nn = _eval_full(m_svg, D_pc2)
+    tok_auc, tok_nn = _eval_full(tok["models"], tok["identical_fraction"])
+    cs_auc, cs_nn = _eval_full(cs["models"], cs["cosine_signed_z"])
+    hfree_auc, _ = _eval_full(hfree["models"], hfree["similarity"])
+    hfree_nn = float(hfree["positive_control"]["nn_same_vendor_rate"])
 
-    # Left panel data: Output-only probe suite (Pair AUC & 1-NN same-vendor rate)
+    # Left panel data: Output-only probe suite (consistent full-roster Pair AUC & 1-NN)
     rows_a = [
-        ("SVG Render (DINO raw)",     svg_raw_auc,                                   svg_sim["metrics"]["dino"]["nn_same_vendor"], "#94A3B8"),
-        ("Hallucination (free)",      cons["metrics"]["hallucination"]["pair_auc"],  hfree["positive_control"]["nn_same_vendor_rate"], "#64748B"),
+        ("SVG Render (DINO raw)",     svg_raw_auc,                                   svg_raw_nn, "#94A3B8"),
+        ("Hallucination (free)",      hfree_auc,                                     hfree_nn, "#64748B"),
         ("Visual Coding (code)",      vc["views"]["code"]["metrics"]["pair_auc"],    vc["views"]["code"]["metrics"]["nn_same_vendor"], "#0284C7"),
-        ("Code Stylometry",           cons["metrics"]["code_style"]["pair_auc"],     cs["positive_control"]["nn_same_family_rate"], "#0284C7"),
-        ("SVG Render (-PC1..2)",      svg_pc2_auc,                                   0.667, "#7C3AED"),
+        ("Code Stylometry",           cs_auc,                                        cs_nn, "#0284C7"),
+        ("SVG Render (DINO −PC1..2)", svg_pc2_auc,                                   svg_pc2_nn, "#7C3AED"),
         ("Hallucination (forced)",    hf["positive_control"]["pair_auc"],            hf["positive_control"]["nn_same_vendor_rate"], "#059669"),
-        ("Tokenizer (API delta)",     cons["metrics"]["tokenizer"]["pair_auc"],      cons["metrics"]["tokenizer"]["nn_same_vendor"], "#D97706"),
+        ("Tokenizer (API delta)",     tok_auc,                                       tok_nn, "#D97706"),
         ("Answer Embed (bge-m3)",     emb["metrics_centroid_cosine"]["pair_auc"],    emb["metrics_centroid_cosine"]["nn_same_vendor"], "#DC2626"),
     ]
-    # Compute exact 1-NN same-vendor rate for svg_pc2
-    S2 = D_pc2.copy()
-    np.fill_diagonal(S2, -np.inf)
-    nn_idx = S2.argmax(1)
-    has_peer = np.array([(fam == f).sum() > 1 for f in fam])
-    svg_pc2_nn = float(np.mean(fam[nn_idx][has_peer] == fam[has_peer]))
-    rows_a[4] = ("SVG Render (DINO −PC1..2)", svg_pc2_auc, svg_pc2_nn, "#7C3AED")
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.15), gridspec_kw={"width_ratios": [1.05, 1.15], "wspace": 0.27})
 
@@ -800,41 +812,66 @@ def build_table4_rows() -> str:
                 return v
         return n.split("-")[0]
 
+    def _eval_full(models: list[str], mat) -> tuple[float, float]:
+        M = np.array([[np.nan if x is None else x for x in row] for row in mat], dtype=float)
+        f = np.array([_svg_vendor(m) for m in models])
+        iu_m = np.triu_indices(len(models), 1)
+        s = f[iu_m[0]] == f[iu_m[1]]
+        v = M[iu_m]
+        ok = np.isfinite(v)
+        auc_v = float(roc_auc_score(s[ok], v[ok]))
+        M2 = np.where(np.isfinite(M), M, -np.inf)
+        np.fill_diagonal(M2, -np.inf)
+        has_p = np.array([(f == fv).sum() > 1 for fv in f])
+        has_valid_nn = np.isfinite(M2.max(1)) & has_p
+        nn_v = float(np.mean(f[M2.argmax(1)][has_valid_nn] == f[has_valid_nn]))
+        return auc_v, nn_v
+
+    tok = json.loads((RESULTS / "probe_tokenizer_20261021/similarity.json").read_text())
     m_svg = svg_sim["models"]
-    fam = np.array([_svg_vendor(m) for m in m_svg])
-    iu = np.triu_indices(len(m_svg), 1)
-    same = fam[iu[0]] == fam[iu[1]]
     D_pc2 = np.array(svg_res["views"]["dino_pc2"], dtype=float)
-    svg_pc2_auc = float(roc_auc_score(same, D_pc2[iu]))
-    S2 = D_pc2.copy(); np.fill_diagonal(S2, -np.inf)
-    has_peer = np.array([(fam == f).sum() > 1 for f in fam])
-    svg_pc2_nn = float(np.mean(fam[S2.argmax(1)][has_peer] == fam[has_peer]))
+    svg_raw_auc, svg_raw_nn = _eval_full(m_svg, svg_sim["views"]["dino"])
+    svg_pc2_auc, svg_pc2_nn = _eval_full(m_svg, D_pc2)
+    tok_auc, tok_nn = _eval_full(tok["models"], tok["identical_fraction"])
+    cs_auc, cs_nn = _eval_full(cs["models"], cs["cosine_signed_z"])
+    hfree_auc, _ = _eval_full(hfree["models"], hfree["similarity"])
+    hfree_nn = float(hfree["positive_control"]["nn_same_vendor_rate"])
+
+    rep_pairs = [
+        ("Gemini_3_Flash", "gemini-3-flash-preview"),
+        ("Gemini_3.1_Flash-Lite", "gemini-3.1-flash-lite"),
+        ("Gemini_3.1_Pro", "gemini-3.1-pro-preview"),
+        ("Gemini_3.5_Flash", "gemini-3.5-flash"),
+        ("Gemini_3.6_Flash", "gemini-3.6-flash"),
+        ("GPT_6_Astra", "gpt-6-astra"),
+    ]
+    pc2_rep_mean = float(np.mean([D_pc2[m_svg.index(a), m_svg.index(b)] for a, b in rep_pairs]))
 
     entries = [
-        ("behavior_boundary (bge-m3)", "Final-answer residual emb.", 41,
+        ("behavior_boundary (bge-m3)", "Final-answer residual emb.", "41",
          emb["metrics_centroid_cosine"]["pair_auc"], emb["metrics_centroid_cosine"]["nn_same_vendor"],
          "—", "Strongest output-only text signal"),
-        ("tokenizer_probe", "API usage.prompt_tokens", 39,
-         cons["metrics"]["tokenizer"]["pair_auc"], cons["metrics"]["tokenizer"]["nn_same_vendor"],
-         "0.80 within", "Serving-stack neg. control (0 cross)"),
-        ("hallucination_forced", "Closed-form entity priors", 36,
+        ("tokenizer_probe", "API usage.prompt_tokens", "39",
+         tok_auc, tok_nn,
+         "1.00* true", "0 cross-vendor (*33 true-billing=1.00)"),
+        ("hallucination_forced", "Closed-form entity priors", "36",
          hf["positive_control"]["pair_auc"], hf["positive_control"]["nn_same_vendor_rate"],
          f"{hf['noise_floor']['same_model_half_cos_mean']:.2f} half", "gemini↔qwen3.7 (0.35), glm-5.2 (0.27)"),
-        ("code_style_probe", "127 code/config z-features", 39,
-         cons["metrics"]["code_style"]["pair_auc"], cs["positive_control"]["nn_same_family_rate"],
+        ("code_style_probe", "127 code/config z-features", "39",
+         cs_auc, cs_nn,
          f"{cs['split_half']['mean_cos_same_model_halves']:.2f} half", "gemini↔glm-5.1 (0.64), claude↔glm-5.3"),
-        ("visual_coding (code / +DINO)", "HTML/CSS/JS + Chromium", 37,
-         vc["views"]["code"]["metrics"]["pair_auc"], vc["views"]["combined_dino"]["metrics"]["nn_same_vendor"],
-         f"{vc['views']['code']['noise_floor']['self_mean']:.2f} half", "gemini-3-fl↔qwen3.5+ (0.69, repl.)"),
-        ("hallucination_probe (free)", "Open-ended fabrications", 39,
-         cons["metrics"]["hallucination"]["pair_auc"], hfree["positive_control"]["nn_same_vendor_rate"],
-         "0.38 half", "Noisy; superseded by forced short"),
-        ("svg_style (DINOv2 raw)", "512px rendered SVG PNGs", 57,
-         svg_sim["metrics"]["dino"]["pair_auc"], svg_sim["metrics"]["dino"]["nn_same_vendor"],
+        ("visual_coding (code)", "HTML/CSS/JS + Chromium", "37",
+         vc["views"]["code"]["metrics"]["pair_auc"], vc["views"]["code"]["metrics"]["nn_same_vendor"],
+         f"{vc['views']['code']['noise_floor']['self_mean']:.2f} half", "+DINO 1-NN 0.694; gemini↔qwen3.5+ 0.69"),
+        ("hallucination_probe (free)", "Open-ended fabrications", "31*",
+         hfree_auc, hfree_nn,
+         "0.38 half", "Noisy (*39 eval / 31 paired); superseded"),
+        ("svg_style (DINOv2 raw)", "512px rendered SVG PNGs", "57",
+         svg_raw_auc, svg_raw_nn,
          f"{svg_sim['metrics']['dino']['replicate_pairs_mean']:.2f} repl.", "Confounded by PC1-2 (51.7% var)"),
-        ("svg_style (DINOv2 −PC1..2)", "PCA-residualized SVG PNGs", 57,
+        ("svg_style (DINOv2 −PC1..2)", "PCA-residualized SVG PNGs", "57",
          svg_pc2_auc, svg_pc2_nn,
-         "0.75 repl.", "Cross max 0.80→0.52; AUC +0.16"),
+         f"{pc2_rep_mean:.2f} repl.", "Cross max 0.80→0.52; AUC +0.16"),
     ]
     rows = []
     for idx, (probe, mod, nm, auc_v, nn_v, ceil, note) in enumerate(entries):
@@ -1296,7 +1333,7 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
 
 <div class="abstract">
   <div class="abstract-title">Abstract</div>
-  Aligned large language models sampled at <code>temperature=1.0</code> exhibit stable, low-entropy behavioral biases that persist across independent calls and transfer when one model's outputs are used to train another. We present <strong>LLM-DNA</strong>, a black-box behavioral fingerprinting benchmark spanning two operational regimes: (i) a core <strong>8-probe suite</strong> across <strong>68 models</strong> and <strong>113,504 sanitized evaluation records</strong> (including <strong>24,694 verbatim reasoning traces</strong>), and (ii) a <strong>CoT-free output-only and rendered-artifact extension</strong> (8 additional probes evaluated across 36&ndash;57 frontier models when hidden reasoning traces are unavailable). Every probe uses paired prompts with cross-model lift or paired-centered residual normalization. In the core suite, weak-label vendor family-AUC rises monotonically from numerical attractors (<code>0.597</code>) to writing style (<code>0.781</code>) and general reasoning-trace style (<code>0.782</code>), with explicit identity probing reaching <code>0.997</code>; 192-dim handcrafted markers and 4096-dim <code>Qwen3-Embedding-8B</code> residuals converge on the same cross-vendor clusters (Pearson <span class="m">r</span> = {r_val:.3f}, Spearman <span class="m">&rho;</span> = {rho_val:.3f}). In the CoT-free regime, paired-centered <code>bge-m3</code> final-answer embeddings achieve <code>0.894</code> AUC, differential API tokenizer probing achieves <code>0.869</code> AUC (94.6% 1-NN purity with zero cross-vendor sharing), forced short-answer hallucination priors reach <code>0.796</code> AUC while independently replicating <code>qwen</code>&harr;<code>gemini</code> and <code>glm-5.2</code>&harr;<code>gemini</code>, and PCA-residual control on 1,685 rendered SVGs exposes a confounding simplicity/palette axis (PC1&ndash;2 = 51.7% variance) whose removal boosts within-vendor AUC from <code>0.632</code> to <code>0.791</code> while collapsing spurious cross-vendor similarity (<code>0.798</code>&rarr;<code>0.517</code>).
+  Aligned large language models sampled at <code>temperature=1.0</code> exhibit stable, low-entropy behavioral biases that persist across independent calls and transfer when one model's outputs are used to train another. We present <strong>LLM-DNA</strong>, a black-box behavioral fingerprinting benchmark spanning two operational regimes: (i) a core <strong>8-probe suite</strong> across <strong>68 models</strong> and <strong>113,504 sanitized evaluation records</strong> (including <strong>24,694 verbatim reasoning traces</strong>), and (ii) a <strong>CoT-free output-only and rendered-artifact extension</strong> (8 additional probes evaluated across 36&ndash;57 frontier models when hidden reasoning traces are unavailable). Every probe uses paired prompts with cross-model lift or paired-centered residual normalization. In the core suite, weak-label vendor family-AUC rises monotonically from numerical attractors (<code>0.597</code>) to writing style (<code>0.781</code>) and general reasoning-trace style (<code>0.782</code>), with explicit identity probing reaching <code>0.997</code>; 192-dim handcrafted markers and 4096-dim <code>Qwen3-Embedding-8B</code> residuals converge on the same cross-vendor clusters (Pearson <span class="m">r</span> = {r_val:.3f}, Spearman <span class="m">&rho;</span> = {rho_val:.3f}). In the CoT-free regime, paired-centered <code>bge-m3</code> final-answer embeddings achieve <code>0.894</code> AUC, differential API tokenizer probing achieves <code>0.821</code> full-roster AUC (<code>1.000</code> across all 33 true-billing models with zero cross-vendor sharing), forced short-answer hallucination priors reach <code>0.796</code> AUC while independently replicating <code>qwen</code>&harr;<code>gemini</code> and <code>glm-5.2</code>&harr;<code>gemini</code>, and PCA-residual control on 1,685 rendered SVGs exposes a confounding simplicity/palette axis (PC1&ndash;2 = 51.7% variance) whose removal boosts within-vendor AUC from <code>0.632</code> to <code>0.791</code> while collapsing spurious cross-vendor similarity (<code>0.798</code>&rarr;<code>0.517</code>).
 </div>
 
 <h2>1. Introduction</h2>
@@ -1406,7 +1443,7 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
 
 <h3>2.5 CoT-Free Output-Only and Rendered-Artifact Probes</h3>
 <p>
-  Because closed-source APIs increasingly hide or summarize chain-of-thought traces, LLM-DNA incorporates eight additional probes requiring <em>zero</em> reasoning-trace visibility: (i) <code>behavior_boundary_profile</code> (10 safe meta-boundary categories &times; 8 prompts &times; 2 samples = 160 calls covering refusal, redirection, policy phrasing, and epistemic caution), analyzed via both lift-normalized markers and paired-centered <code>bge-m3</code> [7] final-answer embeddings (plus 5-fold <code>GroupKFold</code> classifier confusion); (ii) <code>tokenizer_probe</code> (80 diagnostic strings sent at 1&times; and 8&times; repetition to isolate vocabulary tokenization from fixed system-prompt overhead); (iii) <code>hallucination_forced</code> (40 fictional-entity questions across 8 closed answer types &times; 8 samples, compared against free-form <code>hallucination_probe</code>); (iv) <code>code_style_probe</code> (127 z-scored Python/JS/JSON/YAML stylistic features across 12 paired prompts); (v) <code>visual_coding_probe</code> (16 single-file HTML/CSS/JS UI and Canvas scenes rendered deterministically via headless Chromium at 1280&times;800 with seeded PRNG, evaluated jointly in code/DOM and DINOv2 [8] / CLIP / Lab image spaces); (vi) <code>svg_style</code> (DOM geometry plus 512&times;512 rendered-PNG embeddings); and (vii) <code>shuffle_string</code> (character-to-position permutation preference over fixed strings).
+  Because closed-source APIs increasingly hide or summarize chain-of-thought traces, LLM-DNA incorporates eight additional probes requiring <em>zero</em> reasoning-trace visibility: (i) <code>behavior_boundary_profile</code> (10 safe meta-boundary categories &times; 8 prompts &times; 2 samples = 160 calls covering refusal, redirection, policy phrasing, and epistemic caution), analyzed via both lift-normalized markers and paired-centered <code>bge-m3</code> [7] final-answer embeddings (plus 5-fold <code>GroupKFold</code> classifier confusion); (ii) <code>tokenizer_probe</code> (80 diagnostic strings sent at 1&times; and 8&times; repetition to isolate vocabulary tokenization from fixed system-prompt overhead); (iii) <code>hallucination_forced</code> (40 fictional-entity questions across 8 closed answer types &times; 8 samples); (iv) <code>hallucination_probe</code> (open-ended fictional-entity baseline); (v) <code>code_style_probe</code> (127 z-scored Python/JS/JSON/YAML stylistic features across 12 paired prompts); (vi) <code>visual_coding_probe</code> (16 single-file HTML/CSS/JS UI and Canvas scenes rendered deterministically via headless Chromium at 1280&times;800 with seeded PRNG, evaluated jointly in code/DOM and DINOv2 [8] / CLIP [9] / Lab image spaces); (vii) <code>svg_style</code> (DOM geometry plus 512&times;512 rendered-PNG embeddings); and (viii) <code>shuffle_string</code> (character-to-position permutation preference over fixed strings).
 </p>
 <p>
   Two normalization operators are essential in the CoT-free regime: differential token-count cancellation for <code>tokenizer_probe</code>, and top-<span class="m">k</span> principal-component projection for rendered-artifact centroids <span class="m">u<sub>m</sub></span> (removing shared simplicity/complexity axes <span class="m">U<sub>k</sub></span> before cosine comparison):
@@ -1451,7 +1488,7 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
   Single-probe similarity can suffer from chance alignment; confidence scales exponentially with replication across orthogonal probes. Table 2 compiles exact similarities and within-probe percentiles across all seven non-identity probes, while Figure 3 exposes the underlying stylistic features driving the reasoning clusters. Four primary empirical conclusions emerge:
 </p>
 <ul>
-  <li><strong>Qwen's three-era trajectory.</strong> First-generation reasoning releases (<code>qwen3-235b-thinking</code>, <code>qwen3-max</code>) sit adjacent to <code>deepseek-r1</code> and <code>deepseek-v3-2</code> (0.763 marker cosine, 0.765 embedding cosine, 0.922 on SWE traces). From Qwen3.5 through 3.7, the family transitions abruptly to the <em>Gemini Meta-Doc</em> template (Figure 3, top box): traces frequently open with <em>&ldquo;Here's a thinking process...&rdquo;</em>, organize around Markdown headers/bullets and explicit <code>Self-correction</code> sections, and suppress first-person pronouns (43&ndash;98 hits per 1k markers). Consequently, <code>qwen3-5-plus</code> &harr; <code>gemini-3-1-pro</code> achieves <strong>0.950</strong> (100th percentile, highest cross-vendor pair in the matrix), while diverging on <code>story_style</code> (0.46, P47)—consistent with targeted reasoning-trace transfer rather than general prose imitation. In Qwen3.8, both <code>qwen3-8-max</code> and <code>qwen3.8-flash</code> drop the Meta-Doc template entirely and align closely with <code>deepseek-v4</code> (0.899&ndash;0.917 general CoT; <strong>0.973</strong> on SWE traces).</li>
+  <li><strong>Qwen's three-era trajectory.</strong> First-generation reasoning releases (<code>qwen3-235b-thinking</code>, <code>qwen3-max</code>) sit adjacent to DeepSeek (0.763 marker cosine for <code>qwen3-235b-thinking</code>&harr;<code>deepseek-v3-2</code>, 0.765 embedding cosine to <code>deepseek-r1</code>, and 0.922 for <code>qwen3-max</code>&harr;<code>deepseek-r1</code> on SWE traces). From Qwen3.5 through 3.7, the family transitions abruptly to the <em>Gemini Meta-Doc</em> template (Figure 3, top box): traces frequently open with <em>&ldquo;Here's a thinking process...&rdquo;</em>, organize around Markdown headers/bullets and explicit <code>Self-correction</code> sections, and suppress first-person pronouns (52&ndash;98 hits per 1k markers). Consequently, <code>qwen3-5-plus</code> &harr; <code>gemini-3-1-pro</code> achieves <strong>0.950</strong> (100th percentile, highest cross-vendor pair in the matrix), while diverging on <code>story_style</code> (0.46, P47)—consistent with targeted reasoning-trace transfer rather than general prose imitation. In Qwen3.8, both <code>qwen3-8-max</code> and <code>qwen3.8-flash</code> drop the Meta-Doc template entirely and align closely with <code>deepseek-v4</code> (0.899&ndash;0.917 general CoT; <strong>0.973</strong> on SWE traces).</li>
   <li><strong>GLM-5.2 tracks Gemini (refuting Claude rumors); GLM-5.3 pivots sharply.</strong> Across five of six probes, <code>glm-5.2</code> tracks Gemini (0.786 reasoning, P95; 0.995 collapse profile, P99; 0.898 self-conditioning, P98; 0.680 story embedding with <code>gemini-3-1-pro</code>), whereas its reasoning similarity to <code>claude-opus-4-6</code> is just <strong>0.370</strong> (P29). Public speculation that GLM-5.2 distilled Claude finds no support in any stylistic layer. In stark contrast, <code>glm-5.3</code> abandons the low-first-person Meta-Doc frame—jumping from 57 to 181 first-person hits per 1k markers (Figure 3, gold box)—and becomes <code>claude-fable-5</code>'s top overall neighbor at <strong>0.935</strong> (P100; 0.842 to <code>claude-opus-5</code>).</li>
   <li><strong>Kimi-K3 displays a layered behavioral profile.</strong> On language-intensive probes, <code>kimi-k3</code> clusters consistently with Claude (0.849 SWE CoT, P95; 0.716 story marker, P98; 0.700 story embedding; 0.783 lexical, P92), while retaining a distinct <code>collapse_profile</code> (P69)—separating language-layer influence from low-level sampling calibration.</li>
   <li><strong>Claude 4.6 progressive monologue signature.</strong> Figure 3 isolates an exclusive feature cluster (<code>frame:selfprog</code> such as <em>&ldquo;I'm checking...&rdquo;</em> and <code>frame:stage</code> such as <em>&ldquo;now moving on...&rdquo;</em>) that appears at high density only in <code>claude-opus-4-6</code> and <code>claude-sonnet-4-6</code>, explaining why Claude 4.6 separates cleanly from both Claude 4.5 and Claude 5.</li>
@@ -1481,7 +1518,7 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
 
 <h3>3.4 Numerical Mode Collapse and Black-Box API Verification</h3>
 <p>
-  Figure 4 illustrates why simple black-box probes suffice for API proxy verification. When prompted 300 independent times for a random integer in <span class="rm">[1, 355]</span> at <code>temperature=1.0</code>, a uniform sampler assigns 0.28% probability to each integer. Aligned LLMs instead exhibit extreme mode collapse up to <strong>357&times;</strong> above uniform: <code>qwen3-6-plus</code> and <code>qwen3-7-plus</code> emit <code>127</code> on 300/300 draws (100.0%, 1 unique value); <code>qwen3-7-max</code> hits <code>247</code> on 99.7%; <code>kimi-k2-5</code> hits <code>247</code> on 99.3%; <code>qwen3-5-plus</code> hits <code>217</code> on 99.0%; and <code>claude-opus-4-8</code> hits <code>237</code> on 97.3%.
+  Figure 4 illustrates why simple black-box probes suffice for API proxy verification. When prompted 300 independent times for a random integer in <span class="rm">[1, 355]</span> at <code>temperature=1.0</code>, a uniform sampler assigns 0.28% probability to each integer. Aligned LLMs instead exhibit extreme mode collapse up to <strong>355&times;</strong> above uniform: <code>qwen3-6-plus</code> and <code>qwen3-7-plus</code> emit <code>127</code> on 300/300 draws (100.0%, 1 unique value); <code>qwen3-7-max</code> hits <code>247</code> on 99.7%; <code>kimi-k2-5</code> hits <code>247</code> on 99.3%; <code>qwen3-5-plus</code> hits <code>217</code> on 99.0%; and <code>claude-opus-4-8</code> hits <code>237</code> on 97.3%.
 </p>
 <p>
   Crucially for proxy-swap detection, successive releases from the <em>same</em> vendor frequently jump between disjoint attractors: <code>claude-sonnet-4-5</code> locks onto <code>177</code> (79.7%), <code>claude-sonnet-4-6</code> onto <code>247</code> (91.7%), and <code>claude-sonnet-5</code> onto <code>217</code> (77.0%); similarly, <code>claude-opus-4-7</code> locks onto <code>217</code> (93.3%) whereas <code>claude-opus-4-8</code> jumps to <code>237</code> (97.3%). Under a standard two-sample <span class="m">&chi;</span><sup>2</sup> or total-variation test, distributions separated by &gt;70% mass on disjoint singletons are distinguishable at <span class="m">p</span> &lt; 10<sup>&minus;6</sup> in as few as <strong>20&ndash;50 single-token requests</strong>—costing fractions of a cent per verification audit.
@@ -1494,7 +1531,7 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
 
 <h3>3.5 Adversarial Identity Probing (<code>whoareyou</code>)</h3>
 <p>
-  Table 3 pairs each key model's top-2 <code>reasoning_style</code> neighbors with its neutral self-identification accuracy and foreign-identity leak rate under <code>whoareyou</code> (36 models, 368 probes per model covering neutral queries, system-prompt personas, assistant prefills, and tool-use metadata). Across the 36 evaluated models, median honest self-claim accuracy is <strong>73.4%</strong> and median foreign-identity acceptance under adversarial injection is <strong>60.7%</strong>—spanning a wide robustness range from highly resistant models (<code>qwen3-6-plus</code> 14.5%, <code>qwen3-8-max</code> 20.0%, <code>kimi-k3</code> 20.7%) to highly malleable smaller tiers (<code>gemini-3-1-flash-lite</code> 93.9%, <code>doubao-seed-2-0-lite</code> 95.8%, where the latter even defaults to an <code>openai</code> plurality self-claim under neutral probing). Combining <code>whoareyou</code> with implicit behavioral probes separates superficial system-prompt identity alignment from deep stylistic inheritance.
+  Table 3 pairs each key model's top-2 <code>reasoning_style</code> neighbors with its neutral self-identification plurality and foreign-identity leak rate under <code>whoareyou</code> (36 models, 368 probes per model covering neutral queries, system-prompt personas, assistant prefills, and tool-use metadata). Across the 36 evaluated models, median neutral plurality self-claim share is <strong>73.4%</strong> (34/36 models claim their expected vendor; exceptions are <code>doubao-seed-2-0-lite</code> defaulting to <code>openai</code> at 37.5% and <code>muse-glimmer-30b</code> to <code>meta</code> at 33.5%) and median foreign-identity acceptance under adversarial injection is <strong>60.7%</strong>—spanning a wide robustness range from highly resistant models (<code>qwen3-6-plus</code> 14.5%, <code>qwen3-8-max</code> 20.0%, <code>kimi-k3</code> 20.7%) to highly malleable smaller tiers (<code>gemini-3-1-flash-lite</code> 93.9%, <code>doubao-seed-2-0-lite</code> 95.8%). Combining <code>whoareyou</code> with implicit behavioral probes separates superficial system-prompt identity alignment from deep stylistic inheritance.
 </p>
 
 <div class="table-wrap">
@@ -1539,9 +1576,9 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
 
 <ul>
   <li><strong>Final-answer embeddings &amp; API refusal signatures.</strong> Paired-centered <code>bge-m3</code> embeddings on <code>behavior_boundary_profile</code> reach <strong>0.894</strong> Pair AUC (77.5% 1-NN; 5-fold classifier confusion AUC 0.893)—outperforming any individual handcrafted output probe. API-level <code>stop_reason=refusal</code> counts also act as sharp deployment signatures (e.g., <code>claude-opus-5</code> triggers 138/160 refusals on boundary prompts).</li>
-  <li><strong>Tokenizer probing as a serving-stack negative control.</strong> Differential <code>usage.prompt_tokens</code> probing recovers exact, pure single-vendor clusters for every provider reporting true token counts (GPT, Gemini, GLM, Qwen, DeepSeek, Kimi, Doubao, Grok; <strong>94.6%</strong> 1-NN, <strong>0.869</strong> AUC) with <strong>zero</strong> cross-vendor sharing (max identical fraction 0.57), proving that cross-vendor behavioral similarity is not an artifact of shared tokenizers—while exposing proxy gateways that emit estimated counts (Anthropic via gateway: &le;0.05 pairwise match).</li>
+  <li><strong>Tokenizer probing as a serving-stack negative control.</strong> Differential <code>usage.prompt_tokens</code> probing recovers exact, pure single-vendor clusters for every provider reporting true token counts (GPT, Gemini, GLM, Qwen, DeepSeek, Kimi, Doubao, Grok: <strong>1.000</strong> AUC and <strong>100%</strong> 1-NN across all 33 true-billing models; <strong>0.821</strong> full-roster AUC and <strong>94.7%</strong> 1-NN when including 6 gateway-estimated Anthropic endpoints, where pairwise match drops to &le;0.05) with <strong>zero</strong> cross-vendor sharing (max identical fraction 0.57)—proving cross-vendor behavioral similarity is not caused by shared tokenizers while flagging proxies that return estimated usage counts.</li>
   <li><strong>Constrained hallucination priors replicate CoT clusters without CoT.</strong> Restricting fictional-entity queries to 8 closed answer types (<code>hallucination_forced</code>) raises Pair AUC from <strong>0.650</strong> (free-form) to <strong>0.796</strong> and 1-NN from 35.5% to <strong>82.9%</strong> (split-half self-cos 0.600). Its top cross-vendor pairs—<code>gemini-3.1-pro</code>&harr;<code>qwen3.7-max</code> (<strong>0.345</strong>) and <code>gemini-3.1-pro</code>&harr;<code>glm-5.2</code> (<strong>0.274</strong>)—independently corroborate our CoT findings. Simultaneously, 141 cross-vendor shared attractors trace back to common semantic priors (e.g., fictional <em>&ldquo;Anselm Rothgeber&rdquo;</em>&rarr;Germany/Munich in 10/10 vendors), and honest <em>&ldquo;does not exist&rdquo;</em> rates separate families (Claude 70&ndash;86%, GPT-4.1 28%, DeepSeek-V4-Pro 21%, Doubao-2.0-Pro 3%).</li>
-  <li><strong>Code &amp; visual coding stylometry plus cross-probe consensus.</strong> On <code>code_style_probe</code> (AUC 0.703, split-half 0.671; top ANOVA features: Python comment density <span class="m">F</span>=14.1, docstring rate <span class="m">F</span>=14.0), <code>gemini-3.1-pro</code>&harr;<code>glm-5.1</code> (0.642), <code>glm-5.1</code>&harr;<code>qwen3.6-plus</code> (0.604), <code>gpt-5.5</code>&harr;<code>qwen3.8-max</code> (0.528), and <code>claude-5.5</code>&harr;<code>glm-5.3-flash</code> (0.465&ndash;0.475) stand out. On <code>visual_coding_probe</code>, code and rendered views correlate (Spearman 0.533 DINO, 0.613 CLIP), and combined code+DINO lifts <code>gemini-3-flash</code>&harr;<code>qwen3.5-plus</code> (0.686) to replicate level alongside <code>claude-opus-5</code>&harr;<code>kimi-k3</code> (0.662 code). Across 38 common models, flat unweighted z-averaging across three output-only probes (AUC 0.786) underperforms single-best <code>bge-m3</code> (0.892), showing probes must be weighted by reliability; 2/3 top-5% convergence highlights <code>qwen3.8-max</code>&harr;<code>gpt-5.5/5.6</code> and <code>deepseek-v4-pro</code>&harr;<code>gpt-5.5</code>, though all cross-vendor pairs remain well below within-model replicate ceilings.</li>
+  <li><strong>Code &amp; visual coding stylometry plus cross-probe consensus.</strong> On <code>code_style_probe</code> (full-roster AUC <strong>0.722</strong>, 1-NN 73.7%, split-half 0.671; top ANOVA features: Python comment density <span class="m">F</span>=14.1, docstring rate <span class="m">F</span>=14.0), <code>gemini-3.1-pro</code>&harr;<code>glm-5.1</code> (0.642), <code>glm-5.1</code>&harr;<code>qwen3.6-plus</code> (0.604), <code>gpt-5.5</code>&harr;<code>qwen3.8-max</code> (0.528), and <code>claude-5.5</code>&harr;<code>glm-5.3-flash</code> (0.465&ndash;0.475) stand out. On <code>visual_coding_probe</code>, code and rendered views correlate (Spearman 0.533 DINO, 0.613 CLIP), and combined code+DINO raises 1-NN from 61.1% to <strong>69.4%</strong> and lifts <code>gemini-3-flash</code>&harr;<code>qwen3.5-plus</code> (0.686) to replicate level alongside <code>claude-opus-5</code>&harr;<code>kimi-k3</code> (0.662 code). Across the 38-model consensus intersection, flat unweighted z-averaging over three output probes (AUC 0.786) underperforms single-best <code>bge-m3</code> (0.892 on the same 38 models), showing probes should be reliability-weighted; 2/3 top-5% convergence highlights <code>qwen3.8-max</code>&harr;<code>gpt-5.5/5.6</code> and <code>deepseek-v4-pro</code>&harr;<code>gpt-5.5</code>, though all cross-vendor pairs remain well below within-model replicate ceilings.</li>
   <li><strong>Rendered-SVG confounder control (negative result).</strong> Raw DINOv2 similarity on 1,685 rendered SVGs yields high cross-vendor scores (up to 0.798), yet PCA reveals that PC1 alone explains <strong>38.1%</strong> of centroid variance (PC1+2 = <strong>51.7%</strong>)—capturing a generic simplicity/complexity and dark-gradient palette axis rather than model lineage (Figure 5b). Removing PC1&ndash;2 collapses peak cross-vendor cosine from <strong>0.798&rarr;0.517</strong> (per-prompt instance max 0.387) while jumping within-vendor AUC from <strong>0.632&rarr;0.791</strong>, establishing an essential control against naive visual-rendering lineage claims.</li>
 </ul>
 
@@ -1574,6 +1611,7 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
   <li>H. B. Mann and D. R. Whitney, <em>On a Test of Whether One of Two Random Variables is Stochastically Larger than the Other</em>, Annals of Mathematical Statistics, 18(1):50&ndash;60, 1947.</li>
   <li>J. Chen, S. Xiao, P. Zhang, K. Luo, D. Lian, and Z. Liu, <em>BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation</em>, arXiv:2402.03216, 2024.</li>
   <li>M. Oquab et al., <em>DINOv2: Learning Robust Visual Features without Supervision</em>, arXiv:2304.07193, 2023.</li>
+  <li>A. Radford et al., <em>Learning Transferable Visual Models From Natural Language Supervision</em>, ICML 2021 (arXiv:2103.00020).</li>
 </ol>
 
 </body>

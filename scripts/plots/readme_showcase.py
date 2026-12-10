@@ -9,6 +9,7 @@ Outputs (figures/readme/):
   02_probe_hierarchy_validation.png — Probe signal hierarchy + marker vs embedding validation
   03_thinking_dna_fingerprints.png  — Thinking-trace DNA barcode + multi-probe lineage scorecard
   04_random_attractor_barcode.png   — Black-box numerical attractor collapse (API verification signal)
+  05_output_only_probes.png         — CoT-free output-only probe scorecard + SVG PCA-residual control
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ sys.path.insert(0, str(ROOT))
 from ai_fingerprint.analysis.metric_eval import family_auc, _vendor
 
 DATA = ROOT / "data"
+RESULTS = ROOT / "docs" / "results"
 OUT = ROOT / "figures" / "readme"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -1188,7 +1190,7 @@ def plot_04_random_attractor_barcode():
     # Takeaway Card 2 (right empty dark zone): Zero-entropy twin detection!
     ax1.text(
         282, 5.2,
-        "357x ABOVE UNIFORM\n"
+        "355x ABOVE UNIFORM\n"
         "qwen3-6-plus & 3-7-plus\n"
         "both hit #127 on\n"
         "300 / 300 draws (100%)\n"
@@ -1247,12 +1249,196 @@ def plot_04_random_attractor_barcode():
     print(f"✓ {out_path}")
 
 
+# =========================================================================== #
+# FIGURE 5: CoT-Free Output-Only Probes + SVG Rendered-Artifact PCA Control
+# =========================================================================== #
+def plot_05_output_only_probes():
+    from sklearn.metrics import roc_auc_score
+
+    emb = json.loads((RESULTS / "probe_answer_embedding_behavior_boundary_profile_20261021/similarity.json").read_text())
+    tok = json.loads((RESULTS / "probe_tokenizer_20261021/similarity.json").read_text())
+    hf = json.loads((RESULTS / "probe_hallucination_forced_20261021/similarity.json").read_text())
+    hfree = json.loads((RESULTS / "probe_hallucination_20261021/similarity.json").read_text())
+    cs = json.loads((RESULTS / "probe_code_style_20261021/similarity.json").read_text())
+    vc = json.loads((RESULTS / "probe_visual_coding_20261021/similarity.json").read_text())
+    svg_sim = json.loads((RESULTS / "probe_svg_render_20261021/similarity.json").read_text())
+    svg_res = json.loads((RESULTS / "probe_svg_render_20261021/residual.json").read_text())
+
+    def _v_out(name: str) -> str:
+        n = name.lower().replace("_", "-")
+        if n.startswith(("o3", "o4")):
+            return "gpt"
+        for v in ("claude", "gpt", "gemini", "deepseek", "glm", "qwen", "kimi",
+                  "doubao", "minimax", "grok", "composer", "hy3", "mimo"):
+            if n.startswith(v):
+                return v
+        return n.split("-")[0]
+
+    def _eval_full(models: list[str], mat) -> tuple[float, float]:
+        M = np.array([[np.nan if x is None else x for x in row] for row in mat], dtype=float)
+        f = np.array([_v_out(m) for m in models])
+        iu_m = np.triu_indices(len(models), 1)
+        s = f[iu_m[0]] == f[iu_m[1]]
+        v = M[iu_m]
+        ok = np.isfinite(v)
+        auc_v = float(roc_auc_score(s[ok], v[ok]))
+        M2 = np.where(np.isfinite(M), M, -np.inf)
+        np.fill_diagonal(M2, -np.inf)
+        has_p = np.array([(f == fv).sum() > 1 for fv in f])
+        has_valid_nn = np.isfinite(M2.max(1)) & has_p
+        nn_v = float(np.mean(f[M2.argmax(1)][has_valid_nn] == f[has_valid_nn]))
+        return auc_v, nn_v
+
+    m_svg = svg_sim["models"]
+    D_raw = np.array(svg_sim["views"]["dino"], dtype=float)
+    D_pc2 = np.array(svg_res["views"]["dino_pc2"], dtype=float)
+    fam = np.array([_v_out(m) for m in m_svg])
+    iu = np.triu_indices(len(m_svg), 1)
+    same = fam[iu[0]] == fam[iu[1]]
+    raw_v, pc2_v = D_raw[iu], D_pc2[iu]
+
+    svg_raw_auc, svg_raw_nn = _eval_full(m_svg, D_raw)
+    svg_pc2_auc, svg_pc2_nn = _eval_full(m_svg, D_pc2)
+    tok_auc, tok_nn = _eval_full(tok["models"], tok["identical_fraction"])
+    cs_auc, cs_nn = _eval_full(cs["models"], cs["cosine_signed_z"])
+    hfree_auc, _ = _eval_full(hfree["models"], hfree["similarity"])
+    hfree_nn = float(hfree["positive_control"]["nn_same_vendor_rate"])
+
+    rows_a = [
+        ("SVG Render\n(DINOv2 raw)",     svg_raw_auc, svg_raw_nn, "#64748B", "n=57 · confounded by PC1-2"),
+        ("Hallucination\n(free-form)",   hfree_auc,   hfree_nn,   "#64748B", "n=31 · noisy baseline"),
+        ("Visual Coding\n(HTML code)",   vc["views"]["code"]["metrics"]["pair_auc"], vc["views"]["code"]["metrics"]["nn_same_vendor"], "#38BDF8", "n=37 · +DINO 1-NN = 0.694"),
+        ("Code Stylometry\n(127 feats)", cs_auc,      cs_nn,      "#38BDF8", "n=39 · Py/JS/JSON/YAML"),
+        ("SVG Render\n(DINOv2 −PC1..2)", svg_pc2_auc, svg_pc2_nn, "#C084FC", "n=57 · +0.159 AUC after PCA"),
+        ("Hallucination\n(forced short)",hf["positive_control"]["pair_auc"], hf["positive_control"]["nn_same_vendor_rate"], "#34D399", "n=36 · replicates qwen↔gemini"),
+        ("Tokenizer\n(API token delta)", tok_auc,     tok_nn,     "#FBBF24", "n=39 · 1.000 on true billing"),
+        ("Answer Embed\n(bge-m3)",       emb["metrics_centroid_cosine"]["pair_auc"], emb["metrics_centroid_cosine"]["nn_same_vendor"], "#F43F5E", "n=41 · strongest CoT-free text"),
+    ]
+
+    fig = plt.figure(figsize=(15.8, 7.6), dpi=220)
+    gs = fig.add_gridspec(1, 2, left=0.125, right=0.968, top=0.815, bottom=0.115, wspace=0.22, width_ratios=[1.05, 1.15])
+
+    # ---- Left: CoT-Free Output-Only Probe Scorecard ----
+    ax1 = fig.add_subplot(gs[0, 0])
+    ax1.set_facecolor(PANEL)
+    for sp in ("top", "right"):
+        ax1.spines[sp].set_visible(False)
+    for sp in ("bottom", "left"):
+        ax1.spines[sp].set_color(BORDER)
+
+    y = np.arange(len(rows_a))
+    ax1.axvline(0.5, color=MUTED, ls=":", lw=1.0, alpha=0.7)
+    for i, (lbl, auc_v, nn_v, col, note) in enumerate(rows_a):
+        ax1.barh(y[i] + 0.16, auc_v, height=0.28, color=col, alpha=0.85, zorder=3,
+                 label="Pair AUC" if i == 7 else None)
+        ax1.barh(y[i] - 0.16, nn_v, height=0.26, color=col, alpha=0.26, edgecolor=col, lw=0.9, zorder=3,
+                 label="1-NN Same-Vendor" if i == 7 else None)
+        hi = max(auc_v, nn_v)
+        ax1.text(hi + 0.018, y[i] + 0.11, f"{auc_v:.2f} / {nn_v:.2f}",
+                 fontsize=8.3, fontweight="bold", color=TEXT, va="center", family="monospace")
+        ax1.text(hi + 0.018, y[i] - 0.19, note, fontsize=6.8, color=MUTED, va="center")
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([r[0] for r in rows_a], fontsize=8.4, color=TEXT)
+    ax1.set_xlim(0.0, 1.38)
+    ax1.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax1.set_ylim(-0.65, len(rows_a) - 0.30)
+    ax1.set_xlabel("Score  (solid bar = Pair AUC, outlined bar = 1-NN Same-Vendor Purity)", fontsize=8.4, color=MUTED)
+    ax1.set_title("A. CoT-Free Output-Only Probe Scorecard", fontsize=11.3, fontweight="bold", color=TEXT, loc="left", pad=12)
+    ax1.grid(axis="x", color=GRID, lw=0.7, alpha=0.6, zorder=0)
+
+    # ---- Right: SVG Rendered-Artifact Confounder & PCA-Residual Control ----
+    ax2 = fig.add_subplot(gs[0, 1])
+    ax2.set_facecolor(PANEL)
+    for sp in ("top", "right"):
+        ax2.spines[sp].set_visible(False)
+    for sp in ("bottom", "left"):
+        ax2.spines[sp].set_color(BORDER)
+
+    ax2.plot([-0.55, 1.0], [-0.55, 1.0], color=MUTED, ls="--", lw=1.0, alpha=0.6, zorder=1)
+    ax2.axhline(0.0, color=GRID, lw=0.7, zorder=0)
+    ax2.axvline(0.0, color=GRID, lw=0.7, zorder=0)
+
+    ax2.scatter(raw_v[~same], pc2_v[~same], s=14, color="#64748B", alpha=0.36, edgecolors="none",
+                label=f"Cross-vendor pairs (n={int((~same).sum())})", zorder=2)
+    ax2.scatter(raw_v[same], pc2_v[same], s=26, color="#22D3EE", alpha=0.80, edgecolors=BG, lw=0.45,
+                label=f"Same-vendor pairs (n={int(same.sum())})", zorder=3)
+
+    callouts = [
+        ("GPT_6_Astra",             "gpt-6-astra",           "GPT-6-Astra replicate\n(0.93 → 0.75)", (-14, 14),  "right", "#34D399"),
+        ("Laguna_S_2.1",            "gemini-3.1-flash-lite", "Laguna ↔ gemini-lite\n(0.80 → 0.28)",  (-14, 16),  "right", "#F43F5E"),
+        ("DeepSeek_v4_Pro_Preview", "Gemini_3.5_Flash",      "DS-V4 ↔ Gemini-3.5-Fl\n(0.64 → 0.20)", (-28, 2),   "right", "#F43F5E"),
+        ("Hy3_preview",             "gemini-3.1-flash-lite", "Hy3 ↔ gemini-lite\n(0.76 → 0.11)",     (-12, -26), "right", "#F43F5E"),
+    ]
+    for a, b, txt, off, ha, col in callouts:
+        ia, ib = m_svg.index(a), m_svg.index(b)
+        rx, ry = float(D_raw[ia, ib]), float(D_pc2[ia, ib])
+        ax2.scatter(rx, ry, s=110, color=col, alpha=0.28, zorder=5)
+        ax2.scatter(rx, ry, s=46, color=col, edgecolors=TEXT, lw=1.0, zorder=6)
+        ax2.annotate(
+            txt, xy=(rx, ry), xytext=off, textcoords="offset points",
+            fontsize=7.3, fontweight="bold", color=TEXT, ha=ha, va="center",
+            arrowprops=dict(arrowstyle="-", color=col, lw=0.95),
+            bbox=dict(boxstyle="round,pad=0.26", fc=PANEL_ALT, ec=col, lw=0.9, alpha=0.95),
+            zorder=7,
+        )
+
+    ax2.text(
+        0.025, 0.965,
+        f"57 MODELS · 1,685 RENDERED SVGs\n"
+        f"Raw AUC = {svg_raw_auc:.3f}  →  −PC1..2 AUC = {svg_pc2_auc:.3f}\n"
+        f"Max cross cos: {raw_v[~same].max():.3f}  →  {pc2_v[~same].max():.3f}",
+        transform=ax2.transAxes, fontsize=7.6, color=TEXT, va="top", family="monospace",
+        bbox=dict(boxstyle="round,pad=0.38", fc=PANEL_ALT, ec="#C084FC", lw=0.9, alpha=0.95), zorder=8,
+    )
+
+    # Inset scree plot of top-5 PCs variance explained
+    ins = ax2.inset_axes([0.04, 0.48, 0.36, 0.27])
+    ev = [x * 100 for x in svg_res["explained_variance_top5"]]
+    ins.bar(range(1, 6), ev, color=["#F43F5E", "#FB923C", "#64748B", "#475569", "#475569"], width=0.64)
+    for k_i, val in enumerate(ev, start=1):
+        ins.text(k_i, val + 1.8, f"{val:.0f}%", ha="center", va="bottom", fontsize=6.4,
+                 fontweight="bold" if k_i <= 2 else "normal",
+                 color="#FDA4AF" if k_i <= 2 else MUTED, family="monospace")
+    ins.set_xticks(range(1, 6))
+    ins.set_xticklabels(["PC1", "PC2", "PC3", "PC4", "PC5"], fontsize=6.6, color=MUTED)
+    ins.set_yticks([])
+    ins.set_ylim(0, 50)
+    ins.set_title("PC1+2 = 51.7% var (shared palette/detail)", fontsize=6.6, fontweight="bold", color="#FDA4AF", pad=3)
+    ins.set_facecolor(PANEL_ALT)
+    ins.patch.set_alpha(0.95)
+    for sp in ("top", "right", "left"):
+        ins.spines[sp].set_visible(False)
+    ins.spines["bottom"].set_color(BORDER)
+
+    ax2.set_xlim(-0.55, 1.02)
+    ax2.set_ylim(-0.55, 0.99)
+    ax2.set_xlabel("Raw Rendered-SVG DINOv2 Cosine", fontsize=8.6, color=MUTED)
+    ax2.set_ylabel("Post-PC1..2 Residual DINOv2 Cosine", fontsize=8.6, color=MUTED)
+    ax2.set_title("B. Visual-Rendering Confounder & PCA-Residual Control", fontsize=11.3, fontweight="bold", color=TEXT, loc="left", pad=12)
+    ax2.grid(color=GRID, lw=0.7, alpha=0.6, zorder=0)
+    ax2.legend(loc="lower right", frameon=True, facecolor=PANEL_ALT, edgecolor=BORDER, fontsize=7.8, labelcolor=TEXT)
+
+    add_header(
+        fig,
+        "05 · CoT-Free Output-Only Probes & Rendered-Artifact Controls  (N = 36–57 Models)",
+        "Strong Fingerprints Persist Without CoT — And PCA Controls Catch Visual Confounders",
+        "Final-answer embeddings, API token deltas, and forced hallucination priors separate families without CoT; on rendered SVGs, removing PC1–2 kills spurious overlap.",
+    )
+    add_footer(fig, "Source: docs/results/probe_*_20261021/*.json · Full-roster weak-label metrics across 36–57 frontier models (zero CoT visibility).")
+    out_path = OUT / "05_output_only_probes.png"
+    fig.savefig(out_path, dpi=220, facecolor=BG)
+    plt.close(fig)
+    print(f"✓ {out_path}")
+
+
 def main():
     plot_00_hero_banner()
     plot_01_lineage_constellation()
     plot_02_probe_hierarchy_validation()
     plot_03_thinking_dna_fingerprints()
     plot_04_random_attractor_barcode()
+    plot_05_output_only_probes()
 
 
 if __name__ == "__main__":
