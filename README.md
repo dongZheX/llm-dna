@@ -1,4 +1,4 @@
-# ai-model-fingerprint
+# llm-dna
 
 Black-box behavioral fingerprinting for LLMs across 68 models and 8 probes.
 

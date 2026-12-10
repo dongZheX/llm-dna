@@ -136,7 +136,7 @@ def add_header(fig, kicker: str, title: str, subtitle: str):
 
 def add_footer(fig, note: str):
     fig.text(0.032, 0.015, note, fontsize=8.3, color=SUBTLE)
-    fig.text(0.968, 0.015, "ai-model-fingerprint  ·  black-box behavioral signatures",
+    fig.text(0.968, 0.015, "llm-dna  ·  black-box behavioral signatures",
              fontsize=8.3, color=SUBTLE, ha="right", family="monospace")
 
 
