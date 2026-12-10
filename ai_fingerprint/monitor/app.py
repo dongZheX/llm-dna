@@ -22,6 +22,7 @@ from ai_fingerprint.analysis.features import _RS_MARKERS, _RS_OPENERS, _RS_OPENE
 from ai_fingerprint.storage.jsonl_store import JsonlStore
 from ai_fingerprint.tasks import TASKS
 from ai_fingerprint.tasks.base import Task
+from ai_fingerprint.monitor import gallery
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR: Path = ROOT / "data"
@@ -59,6 +60,8 @@ def _task_signature(store: JsonlStore, task: str) -> tuple:
 
 # in-process cache: (task, threshold, signature) -> payload dict
 _OVERVIEW_CACHE: dict = {}
+WIDE_SUPPORT_BINS = 2000   # above this the support is a sparse feature space, not a histogram
+SHOWN_SUPPORT_BINS = 96
 
 
 def _common_overview(summary: dict, task: str, threshold: float, method: str,
@@ -122,6 +125,7 @@ def _overview_numbers(summary: dict, task: str, threshold: float, method: str,
             "std": round(s["std"], 1), "mode": s["mode"],
             "mode_freq": s["mode_freq"],
             "errors": m.get("errors", 0),
+            "refusals": m.get("refusals", 0),
             "total_tokens": m.get("total_tokens", 0),
             "mean_latency": (round(m["mean_latency"], 2)
                              if m.get("mean_latency") is not None else None),
@@ -140,6 +144,14 @@ def _overview_categorical(summary: dict, task: str, threshold: float, method: st
                                       alpha, min_frac, k)
     cluster = summary["cluster"]
     labels = summary.get("support_labels", [])
+    # Very wide supports (e.g. svg_style: ~12k n-gram features) are unreadable and make
+    # the payload large; ship only the features that differ most between models.
+    keep = None
+    if len(labels) > WIDE_SUPPORT_BINS:
+        mat = np.array([summary["models"][n]["counts"] for n in order], dtype=float)
+        mat /= np.maximum(mat.sum(axis=1, keepdims=True), 1.0)
+        keep = np.sort(np.argsort(mat.var(axis=0))[::-1][:SHOWN_SUPPORT_BINS])
+        labels = [labels[i] for i in keep]
     nbins = len(labels)
     models_out = {}
     for name in order:
@@ -156,10 +168,12 @@ def _overview_categorical(summary: dict, task: str, threshold: float, method: st
             "entropy": s.get("entropy", 0.0),
             "coverage": s.get("coverage", 0.0),
             "errors": m.get("errors", 0),
+            "refusals": m.get("refusals", 0),
             "total_tokens": m.get("total_tokens", 0),
             "mean_latency": (round(m["mean_latency"], 2)
                              if m.get("mean_latency") is not None else None),
-            "hist": m.get("counts", []),
+            "hist": (m.get("counts", []) if keep is None
+                     else [m["counts"][i] for i in keep]),
             "top": (extra.get("top_words") or [])[:5],
             "attractors": m.get("attractors", []),
         }
@@ -456,6 +470,23 @@ def api_case_detail():
         category=rec_a.get("category", ""),
         pid=pid,
     )
+
+
+def _gallery_order(task: str):
+    """Cluster order + family ids at the task's default operating point (shares the overview cache)."""
+    fp = TASKS[task].fingerprint if task in TASKS else {}
+    th, method = round(float(fp.get("threshold", 0.9)), 3), fp.get("method", "cosine")
+    store = JsonlStore(DATA_DIR)
+    key = (task, th, method, 0.05, 0.05, 8, _task_signature(store, task))
+    payload = _OVERVIEW_CACHE.get(key)
+    if payload is None:
+        payload = _build_overview(store, task, th, method)
+        _OVERVIEW_CACHE.clear()
+        _OVERVIEW_CACHE[key] = payload
+    return payload["order"], payload["family_of"], payload["cosine"]
+
+
+gallery.register(app, lambda: DATA_DIR, _gallery_order)
 
 
 def run(host: str = "0.0.0.0", port: int = 8780, data_dir: Path | None = None) -> None:

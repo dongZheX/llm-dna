@@ -1,0 +1,18 @@
+# 示例: shuffle_string —— 固定字符串打乱顺序偏好探针
+name: example-model
+model_id: provider/model-id
+task: shuffle_string
+endpoint:
+  base_url: https://api.example.com/v1
+  api_key: ""
+  style: openai
+  source: example
+  headers:
+    Authorization: "Bearer YOUR_KEY_HERE"
+
+overrides:
+  string: ABCDEFGH
+  samples_per_model: 300
+  temperature: 1.0
+  max_tokens: 64
+  reasoning: false

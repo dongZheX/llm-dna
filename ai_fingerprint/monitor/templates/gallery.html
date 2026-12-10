@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Artifact Gallery · The Fingerprint of Machines</title>
+<style>
+  :root{--bg:#f1ebdf;--ink:#2a2622;--mute:#7a7165;--card:#faf6ec;--line:#d8cdb8;--acc:#8c2f2f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Georgia,"Songti SC",serif}
+  header{padding:16px 28px 8px;border-bottom:2px solid var(--ink)}
+  h1{margin:0;font-size:24px;font-weight:600}
+  .sub{color:var(--mute);margin-top:2px}
+  .bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:8px 28px;background:var(--card);border-bottom:1px solid var(--line)}
+  .sticky{position:sticky;top:0;z-index:5}
+  label{font-variant:small-caps;letter-spacing:.06em;color:var(--mute);margin-right:6px}
+  select,button{font:inherit;padding:3px 8px;border:1px solid var(--line);background:#fff;border-radius:3px}
+  button{cursor:pointer}
+  .pairs{padding:8px 28px;background:#f6efe0;border-bottom:1px solid var(--line);font-size:13px}
+  .pairs b{font-variant:small-caps;letter-spacing:.06em;color:var(--mute);margin-right:8px;font-weight:600}
+  .chip{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:12px ui-monospace,Menlo,monospace}
+  .chip:hover,.chip.on{border-color:var(--acc);color:var(--acc)}
+  .title{padding:12px 28px 0;font-size:16px}
+  .grid{display:grid;gap:12px;padding:14px 28px 40px;grid-template-columns:repeat(auto-fill,minmax(var(--w,260px),1fr))}
+  .tile{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--fam,#bbb);border-radius:3px;overflow:hidden}
+  .tile.anchor{outline:3px solid var(--acc);outline-offset:-1px}
+  .tile img{display:block;width:100%;background:#fff;cursor:zoom-in;min-height:60px}
+  .cap{padding:5px 8px;font:12px ui-monospace,Menlo,monospace;display:flex;justify-content:space-between;gap:6px}
+  .cap .fam{color:var(--mute)} .cap .sim{color:var(--acc);font-weight:700}
+  .samples{display:grid;grid-template-columns:repeat(var(--n,1),1fr);gap:1px;background:var(--line)}
+  .gh{grid-column:1/-1;margin:10px 0 -4px;font-variant:small-caps;letter-spacing:.08em;color:var(--mute);border-bottom:1px solid var(--line)}
+  .prow{grid-column:1/-1;display:grid;grid-template-columns:200px 1fr 1fr;gap:12px;align-items:start}
+  .prow .pl{font-size:13px;color:var(--mute);padding-top:6px}
+  #modal{position:fixed;inset:0;background:rgba(20,16,12,.86);display:none;align-items:center;justify-content:center;z-index:20;flex-direction:column;gap:8px}
+  #modal img{max-width:94vw;max-height:88vh;background:#fff}
+  #modal .mc{color:#fff;font:13px ui-monospace,monospace}
+</style>
+</head>
+<body>
+<header><h1>Artifact Gallery</h1>
+<div class="sub">跨厂商近邻:选一个模型,看它在同一题上与<b>其他厂商</b>里指纹最相似的模型的产物并排;点上方「跨厂商最相似」可对比两个模型在<b>所有题</b>上的产物。相似度可切换:monitor 默认指纹(代码层)或渲染图的视觉相似度(DINOv2 / CLIP / 颜色布局)。</div></header>
+<div class="bar sticky">
+  <span><label>Task</label><select id="task"></select></span>
+  <span><label>Mode</label><select id="mode">
+    <option value="nn">跨厂商近邻</option><option value="pair">配对对比(全题)</option>
+    <option value="fam">按家族</option><option value="none">不分组</option></select></span>
+  <span><label>相似度</label><select id="simsel"></select></span>
+  <span id="anchorBox"><label>Anchor</label><select id="anchor"></select>
+    <label style="margin-left:10px">近邻数</label><select id="nn"><option>6</option><option selected>8</option><option>12</option><option>20</option></select></span>
+  <span id="promptBox"><label>Prompt</label><button id="prev">‹</button> <select id="pid"></select> <button id="next">›</button></span>
+  <span><label>Sample</label><select id="sample"><option value="all">all</option><option value="0">0</option><option value="1">1</option></select></span>
+  <span><label>Size</label><input id="size" type="range" min="140" max="520" value="260"></span>
+  <a href="/" style="margin-left:auto">← 指纹总览</a>
+</div>
+<div class="pairs" id="pairs"></div>
+<div class="title" id="title"></div>
+<div class="grid" id="grid"></div>
+<div id="modal"><img id="mimg"><div class="mc" id="mcap"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const PAL=["#8c2f2f","#2f6f8c","#5d8c2f","#8c6f2f","#6f2f8c","#2f8c6f","#8c2f6f","#4f4f8c","#8c4f2f","#2f8c4f","#8c8c2f","#2f4f8c"];
+let D=null, S=null, PAIR=null;
+const famCol=f=>f<0?"#bbb":PAL[f%PAL.length];
+function setSim(){ const v=D.sims[$('#simsel').value]||Object.values(D.sims)[0];
+  S={idx:Object.fromEntries(v.names.map((n,i)=>[n,i])),cos:v.cosine}; }
+function sim(a,b){ const i=S.idx[a], j=S.idx[b]; return (i==null||j==null)?null:S.cos[i][j]; }
+function files(name,pid){ const fs=(D.files[pid]||{})[name]||[]; const s=$('#sample').value; return fs.filter(f=>s==='all'||f.endsWith('_'+s+'.png')); }
+function tile(m,pid,opt={}){
+  let fs=files(m.name,pid); if(opt.one && fs.length>1) fs=fs.slice(0,1);
+  if(!fs.length) return '';
+  const imgs=fs.map(f=>`<img loading="lazy" data-full="/img/${D.task}/${m.name}/${f}" data-cap="${m.name} · ${f}" src="/img/${D.task}/${m.name}/${f}?s=thumb">`).join('');
+  const badge=opt.cos!=null?`<span class="sim">cos ${opt.cos.toFixed(2)}</span>`:`<span class="fam">${m.family<0?'':'F'+(m.family+1)}</span>`;
+  return `<div class="tile ${opt.anchor?'anchor':''}" style="--fam:${famCol(m.family)}"><div class="samples" style="--n:${fs.length}">${imgs}</div>`+
+         `<div class="cap"><span>${m.name} <span class="fam">· ${m.vendor}</span></span>${badge}</div></div>`;
+}
+function crossPairs(){
+  const names=D.models.map(m=>m.name), V=Object.fromEntries(D.models.map(m=>[m.name,m.vendor])), out=[];
+  for(let a=0;a<names.length;a++) for(let b=a+1;b<names.length;b++){
+    if(V[names[a]]===V[names[b]]) continue; const c=sim(names[a],names[b]); if(c!=null) out.push([c,names[a],names[b]]);
+  }
+  return out.sort((x,y)=>y[0]-x[0]);
+}
+function drawPairs(){
+  const ps=crossPairs().slice(0,24);
+  $('#pairs').innerHTML='<b>跨厂商最相似 Top 24</b>'+ps.map(([c,a,b],i)=>
+    `<span class="chip ${PAIR&&PAIR[0]===a&&PAIR[1]===b?'on':''}" data-a="${a}" data-b="${b}">${a} ~ ${b} · ${c.toFixed(2)}</span>`).join('');
+}
+async function load(task){
+  const r=await fetch('/api/gallery'+(task?('?task='+encodeURIComponent(task)):'')); D=await r.json();
+  const keys=Object.keys(D.sims); $('#simsel').innerHTML=keys.map(k=>`<option>${k}</option>`).join('');
+  $('#simsel').value=keys.find(k=>k.includes('去共性'))||keys.find(k=>k.startsWith('视觉·DINO'))||keys[0]; setSim();
+  $('#task').innerHTML=D.tasks.map(t=>`<option ${t===D.task?'selected':''}>${t}</option>`).join('');
+  $('#pid').innerHTML=D.pids.map(p=>`<option value="${p}">${(D.labels&&D.labels[p])||p}</option>`).join('');
+  $('#anchor').innerHTML=D.models.map(m=>`<option value="${m.name}">${m.name}</option>`).join('');
+  const top=crossPairs()[0]; if(top){ $('#anchor').value=top[1]; }
+  PAIR=null; drawPairs(); draw();
+}
+function draw(){
+  if(!D) return; const mode=$('#mode').value, pid=$('#pid').value;
+  $('#anchorBox').style.display=(mode==='nn')?'':'none';
+  $('#promptBox').style.display=(mode==='pair')?'none':'';
+  let html='';
+  if(mode==='nn'){
+    const a=$('#anchor').value, am=D.models.find(m=>m.name===a), N=+$('#nn').value;
+    $('#title').textContent=`${a} (${am.vendor}) 在「${(D.labels&&D.labels[pid])||pid}」上与其他厂商最相似的模型`;
+    const others=D.models.filter(m=>m.name!==a&&files(m.name,pid).length&&sim(a,m.name)!=null);
+    const cross=others.filter(m=>m.vendor!==am.vendor).sort((x,y)=>sim(a,y.name)-sim(a,x.name)).slice(0,N);
+    const same=others.filter(m=>m.vendor===am.vendor).sort((x,y)=>sim(a,y.name)-sim(a,x.name)).slice(0,3);
+    html+=`<div class="gh">Anchor</div>`+tile(am,pid,{anchor:true});
+    html+=`<div class="gh">其他厂商中最相似 Top ${cross.length}</div>`+cross.map(m=>tile(m,pid,{cos:sim(a,m.name)})).join('');
+    if(same.length) html+=`<div class="gh">同厂商最相似(对照)</div>`+same.map(m=>tile(m,pid,{cos:sim(a,m.name)})).join('');
+  } else if(mode==='pair'){
+    if(!PAIR){ const t=crossPairs()[0]; if(t) PAIR=[t[1],t[2]]; }
+    const [A,B]=PAIR||[null,null]; if(!A){ $('#grid').innerHTML=''; return; }
+    const ma=D.models.find(m=>m.name===A), mb=D.models.find(m=>m.name===B);
+    $('#title').textContent=`${A} (${ma.vendor}) ~ ${B} (${mb.vendor}) · cos ${sim(A,B).toFixed(2)} · 每题一行`;
+    D.pids.forEach(p=>{ html+=`<div class="prow"><div class="pl">${(D.labels&&D.labels[p])||p}</div>${tile(ma,p,{one:$('#sample').value==='all'})}${tile(mb,p,{one:$('#sample').value==='all'})}</div>`; });
+  } else {
+    $('#title').textContent=(D.labels&&D.labels[pid])||pid;
+    const ms=D.models.filter(m=>files(m.name,pid).length);
+    if(mode==='fam'){
+      const size={}; ms.forEach(m=>size[m.family]=(size[m.family]||0)+1);
+      const multi=[...new Set(ms.filter(m=>m.family>=0&&size[m.family]>1).map(m=>m.family))];
+      multi.forEach(f=>{ html+=`<div class="gh">Family ${f+1} · ${size[f]} models</div>`+ms.filter(m=>m.family===f).map(m=>tile(m,pid)).join(''); });
+      const rest=ms.filter(m=>m.family<0||size[m.family]<2);
+      if(rest.length) html+=`<div class="gh">Singletons · ${rest.length} models</div>`+rest.map(m=>tile(m,pid)).join('');
+    } else html+=ms.map(m=>tile(m,pid)).join('');
+  }
+  $('#grid').innerHTML=html; drawPairs();
+}
+document.addEventListener('click',e=>{
+  const chip=e.target.closest('.chip');
+  if(chip){ PAIR=[chip.dataset.a,chip.dataset.b]; $('#anchor').value=chip.dataset.a; $('#mode').value='pair'; draw(); return; }
+  const im=e.target.closest('.tile img'); if(im){ $('#mimg').src=im.dataset.full; $('#mcap').textContent=im.dataset.cap; $('#modal').style.display='flex'; }
+  else if(e.target.closest('#modal')) $('#modal').style.display='none';
+});
+$('#task').onchange=()=>load($('#task').value);
+['#pid','#sample','#mode','#anchor','#nn'].forEach(s=>$(s).onchange=draw);
+$('#simsel').onchange=()=>{ setSim(); PAIR=null; const t=crossPairs()[0]; if(t) $('#anchor').value=t[1]; draw(); };
+$('#size').oninput=()=>document.documentElement.style.setProperty('--w',$('#size').value+'px');
+$('#prev').onclick=()=>{const s=$('#pid'); if(s.selectedIndex>0){s.selectedIndex--;draw();}};
+$('#next').onclick=()=>{const s=$('#pid'); if(s.selectedIndex<s.options.length-1){s.selectedIndex++;draw();}};
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('#modal').style.display='none'; if(e.target.tagName!=='SELECT'){ if(e.key==='ArrowRight') $('#next').click(); if(e.key==='ArrowLeft') $('#prev').click(); } });
+load(new URLSearchParams(location.search).get('task'));
+</script>
+</body>
+</html>

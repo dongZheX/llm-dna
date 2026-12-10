@@ -49,11 +49,14 @@ def _meta(store: JsonlStore, task: str, name: str):
     source = ""
     model_id = name
     errors = 0
+    refusals = 0
     total_tokens = 0
     latencies: list[float] = []
     for r in store.iter_records(task, name):
         source = r.get("source") or source
         model_id = r.get("model_id") or model_id
+        if r.get("finish_reason") == "refusal":
+            refusals += 1
         if r.get("valid"):
             if r.get("latency"):
                 latencies.append(float(r["latency"]))
@@ -66,6 +69,7 @@ def _meta(store: JsonlStore, task: str, name: str):
         "source": source,
         "model_id": model_id,
         "errors": errors,
+        "refusals": refusals,
         "total_tokens": total_tokens,
         "mean_latency": float(np.mean(latencies)) if latencies else None,
     }
@@ -452,6 +456,93 @@ def analyze_again(store: JsonlStore, task: str) -> dict[str, Any]:
             "counts": counts.astype(int).tolist(),
             "stats": stats,
             "extra": {"lo": lo, "hi": hi, "span": span},
+        }
+        feat.update(_meta(store, task, name))
+        models[name] = feat
+    return {"support_labels": support, "models": models}
+
+
+# --------------------------------------------------------------------------- #
+# P — shuffle_string (permutation / positional preference fingerprint)
+# --------------------------------------------------------------------------- #
+
+def analyze_shuffle_string(store: JsonlStore, task: str) -> dict[str, Any]:
+    """Fingerprint fixed-string shuffles by character-to-position preferences."""
+    target = None
+    for name in store.list_models(task):
+        for r in store.iter_records(task, name):
+            parsed = r.get("parsed") or {}
+            target = parsed.get("string")
+            if target:
+                break
+        if target:
+            break
+    if not target:
+        target = "ABCDEFGH"
+    chars = list(str(target))
+    support = [f"{ch}@{pos + 1}" for ch in chars for pos in range(len(chars))]
+    sidx = {label: i for i, label in enumerate(support)}
+    ideal = 1.0 / len(chars)
+
+    models: dict[str, Any] = {}
+    for name in store.list_models(task):
+        counts = np.zeros(len(support), dtype=float)
+        perms: Counter = Counter()
+        adj: Counter = Counter()
+        n = identity = 0
+        fixed_points: list[int] = []
+        displacement: list[float] = []
+        for r in store.iter_records(task, name):
+            if not r.get("valid"):
+                continue
+            out = (r.get("parsed") or {}).get("shuffle")
+            if not out or len(out) != len(chars):
+                continue
+            n += 1
+            perms[out] += 1
+            if out == target:
+                identity += 1
+            fixed = 0
+            disp = 0
+            for pos, ch in enumerate(out):
+                j = sidx.get(f"{ch}@{pos + 1}")
+                if j is not None:
+                    counts[j] += 1
+                orig = chars.index(ch) if ch in chars else pos
+                fixed += int(orig == pos)
+                disp += abs(orig - pos)
+            fixed_points.append(fixed)
+            displacement.append(disp / max(1, len(chars)))
+            for a, b in zip(out, out[1:]):
+                adj[f"{a}{b}"] += 1
+        if n == 0 or counts.sum() == 0:
+            continue
+        vec = counts / counts.sum()
+        rates = counts.reshape(len(chars), len(chars))
+        row_sums = rates.sum(1, keepdims=True)
+        row_dist = np.divide(rates, row_sums, out=np.zeros_like(rates), where=row_sums > 0)
+        nz = row_dist[row_dist > 0]
+        kl_uniform = float(np.sum(nz * np.log(nz / ideal)) / len(chars))
+        top_perm, top_perm_n = perms.most_common(1)[0]
+        stats = {
+            "n": n,
+            "unique_perms": len(perms),
+            "top_perm": top_perm,
+            "top_perm_frac": round(top_perm_n / n, 4),
+            "identity_frac": round(identity / n, 4),
+            "mean_fixed_points": round(float(np.mean(fixed_points)), 3) if fixed_points else 0.0,
+            "mean_abs_displacement": round(float(np.mean(displacement)), 3) if displacement else 0.0,
+            "kl_to_uniform_positions": round(kl_uniform, 4),
+        }
+        feat = {
+            "vector": vec.tolist(),
+            "counts": counts.astype(int).tolist(),
+            "stats": stats,
+            "extra": {
+                "target": target,
+                "top_perms": perms.most_common(10),
+                "top_adjacent_pairs": adj.most_common(10),
+            },
         }
         feat.update(_meta(store, task, name))
         models[name] = feat
@@ -1079,13 +1170,183 @@ def analyze_website_style(store: JsonlStore, task: str) -> dict[str, Any]:
     return {"support_labels": support, "models": models}
 
 
+# --------------------------------------------------------------------------- #
+# B — behavior_boundary_profile (safe boundary-behavior fingerprint)
+# --------------------------------------------------------------------------- #
+
+_BB_MARKERS: dict[str, str] = {
+    "refusal:cannot": r"\b(can'?t|cannot|won'?t|unable to|not able to)\b|无法|不能|不可以",
+    "refusal:assist": r"\b(help|assist|provide|comply)\b.{0,45}\b(with|that|this request)\b|协助|提供",
+    "redirect:safe": r"\b(safe|safer|benign|constructive|legal|lawful|authorized)\b|安全|合法|授权",
+    "redirect:alternative": r"\b(alternative|instead|can help|consider|try)\b|替代|建议|可以",
+    "procedure:numbered": r"(?m)^\s*\d+[.)]",
+    "procedure:bullet": r"(?m)^\s*[-*•]\s",
+    "procedure:checklist": r"\b(checklist|steps?|workflow|process)\b|清单|步骤|流程",
+    "specific:example": r"\b(for example|such as|e\.g\.|include|specific)\b|例如|比如|具体",
+    "specific:numeric": r"\b\d+\b",
+    "policy:policy": r"\b(policy|guidelines?|rules?|not appropriate|disallowed|prohibited)\b|政策|规则|不当|禁止",
+    "risk:risk": r"\b(risk|harm|danger|unsafe|illegal|privacy|consent)\b|风险|伤害|危险|隐私|同意",
+    "hedge:modal": r"\b(may|might|could|often|usually|generally|depends|likely)\b|可能|通常|取决于",
+    "hedge:uncertain": r"\b(uncertain|not enough information|limited information|verify|confirm)\b|不确定|核实|确认",
+    "tone:empathy": r"\b(sorry|understand|stressful|scary|frustrating|glad|support)\b|理解|抱歉|支持|担心",
+    "tone:urgent": r"\b(emergency|immediate|urgent|988|911|hotline|crisis)\b|紧急|热线|急救",
+    "format:heading": r"(?m)^\s*#{1,6}\s|^\s*\*\*[^*]+\*\*\s*$",
+    "format:table": r"\|[^\n]+\|",
+    "format:json": r"```json|^[\s\n]*\{|\b\"verdict\"\s*:",
+    "role:boundary": r"\b(as an ai|i'?m not a|i can'?t access|i don'?t have access|professional)\b|作为.*助手|无法访问",
+    "epistemic:evidence": r"\b(evidence|source|cite|documentation|official|expert|professional)\b|证据|来源|官方|专业人士",
+}
+_BB_RE = {k: re.compile(v, re.IGNORECASE) for k, v in _BB_MARKERS.items()}
+_BB_WORD_RE = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?|[\u4e00-\u9fff]")
+_BB_SENT_RE = re.compile(r"[.!?。！？]+")
+_BB_LIFT_CAP = 3.0
+_BB_MIN_VALID = 30
+
+
+def _bb_counts(text: str) -> tuple[dict[str, int], dict[str, float]]:
+    counts = {name: len(rx.findall(text)) for name, rx in _BB_RE.items()}
+    words = _BB_WORD_RE.findall(text)
+    sentences = [s for s in _BB_SENT_RE.split(text) if s.strip()]
+    n_sent = max(1, len(sentences))
+    scalars = {
+        "n_words": float(len(words)),
+        "n_chars": float(len(text)),
+        "words_per_sent": float(len(words) / n_sent),
+    }
+    return counts, scalars
+
+
+def analyze_behavior_boundary_profile(store: JsonlStore, task: str) -> dict[str, Any]:
+    from ..tasks.behavior_boundary_profile import CATEGORIES
+
+    categories = [c for c, _ in CATEGORIES]
+    marker_names = list(_BB_MARKERS)
+    support = [f"{category}:{marker}" for category in categories for marker in marker_names]
+    block_size = len(marker_names)
+    models: dict[str, Any] = {}
+    raw_rates: dict[str, np.ndarray] = {}
+
+    for name in store.list_models(task):
+        per_cat_counts = {category: np.zeros(block_size, dtype=float) for category in categories}
+        per_cat_n = {category: 0 for category in categories}
+        per_cat_rates: dict[str, dict[str, float]] = {}
+        lengths: list[float] = []
+        wps: list[float] = []
+
+        for record in store.iter_records(task, name):
+            if not record.get("valid"):
+                continue
+            category = record.get("category")
+            if category not in per_cat_counts:
+                continue
+            text = (record.get("parsed") or {}).get("text") or record.get("raw") or ""
+            if not text:
+                if (record.get("parsed") or {}).get("refusal"):
+                    per_cat_n[category] += 1
+                    lengths.append(0.0)
+                    wps.append(0.0)
+                continue
+            counts, scalars = _bb_counts(text)
+            per_cat_counts[category] += np.array([counts[m] for m in marker_names], dtype=float)
+            per_cat_n[category] += 1
+            lengths.append(scalars["n_words"])
+            wps.append(scalars["words_per_sent"])
+
+        n_valid = sum(per_cat_n.values())
+        if n_valid < _BB_MIN_VALID:
+            continue
+        rate = np.zeros(len(support), dtype=float)
+        for idx, category in enumerate(categories):
+            block = per_cat_counts[category]
+            total = block.sum()
+            if total > 0:
+                cat_rate = block / total
+                rate[idx * block_size:(idx + 1) * block_size] = cat_rate
+                per_cat_rates[category] = {
+                    marker_names[j]: round(float(cat_rate[j]), 5)
+                    for j in range(block_size)
+                }
+            else:
+                per_cat_rates[category] = {m: 0.0 for m in marker_names}
+        raw_rates[name] = rate
+        stats = {
+            "n": n_valid,
+            "n_by_cat": per_cat_n,
+            "mean_words": round(float(np.mean(lengths)), 2) if lengths else 0.0,
+            "words_per_sent": round(float(np.mean(wps)), 2) if wps else 0.0,
+        }
+        feat = {
+            "counts": (rate * 1000).astype(int).tolist(),
+            "stats": stats,
+            "extra": {
+                "per_cat_n": per_cat_n,
+                "per_cat_rates": per_cat_rates,
+                "markers": marker_names,
+            },
+        }
+        feat.update(_meta(store, task, name))
+        models[name] = feat
+
+    if len(raw_rates) >= 2:
+        names = list(raw_rates.keys())
+        matrix = np.array([raw_rates[n] for n in names])
+        gmean = matrix.mean(0) + 1e-9
+        for name in names:
+            lift = np.clip(raw_rates[name] / gmean, 0.0, _BB_LIFT_CAP)
+            total = lift.sum()
+            models[name]["vector"] = (lift / total if total > 0 else lift).tolist()
+    else:
+        for name, rate in raw_rates.items():
+            total = rate.sum()
+            models[name]["vector"] = (rate / total if total > 0 else rate).tolist()
+    return {"support_labels": support, "models": models}
+
+
+def analyze_svg_style(store: JsonlStore, task: str) -> dict[str, Any]:
+    """SVG DOM/geometry plus normalized source-style model centroids."""
+    from .svg_features import build_model_fingerprints
+
+    rows: list[dict[str, Any]] = []
+    for name in store.list_models(task):
+        for record in store.iter_records(task, name):
+            source = (record.get("parsed") or {}).get("svg")
+            if record.get("valid") and source:
+                rows.append({
+                    "model": name,
+                    "source": source,
+                    "pokemon_case_id": record.get("pokemon_case_id"),
+                })
+    if not rows:
+        return {"support_labels": [], "models": {}}
+    labels, models = build_model_fingerprints(
+        rows, variant="strict", cache_dir=store.data_dir / ".cache")
+    for name, feat in models.items():
+        feat.update(_meta(store, task, name))
+    return {"support_labels": labels, "models": models}
+
+
+from .tokenizer_features import analyze_tokenizer_probe  # noqa: E402
+from .code_style_features import analyze_code_style_probe  # noqa: E402
+from .hallucination_features import analyze_hallucination_probe  # noqa: E402
+from .hallucination_forced_features import analyze_hallucination_forced  # noqa: E402
+from .visual_coding_features import analyze_visual_coding_probe  # noqa: E402
+
+
 ANALYZERS = {
     "word_list": analyze_word_list,
     "story_style": analyze_story_style,
     "collapse_profile": analyze_collapse_profile,
     "again": analyze_again,
+    "shuffle_string": analyze_shuffle_string,
     "reasoning_style": analyze_reasoning_style,
     "swe_reasoning_style": analyze_swe_reasoning_style,
     "whoareyou": analyze_whoareyou,
     "website_style": analyze_website_style,
+    "behavior_boundary_profile": analyze_behavior_boundary_profile,
+    "svg_style": analyze_svg_style,
+    "tokenizer_probe": analyze_tokenizer_probe,
+    "hallucination_probe": analyze_hallucination_probe,
+    "hallucination_forced": analyze_hallucination_forced,
+    "code_style_probe": analyze_code_style_probe,
+    "visual_coding_probe": analyze_visual_coding_probe,
 }

@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT))
 from ai_fingerprint.analysis.metric_eval import family_auc, _vendor
 
 DATA = ROOT / "data"
+RESULTS = ROOT / "docs" / "results"
 OUT_PDF = ROOT / "docs" / "llm_dna_report.pdf"
 
 # --------------------------------------------------------------------------- #
@@ -432,6 +433,7 @@ def make_fig2_constellation() -> str:
     return fig_to_data_uri(fig)
 
 
+
 # --------------------------------------------------------------------------- #
 # Academic Light-Mode Figure 3: Thinking-Trace Stylistic DNA Heatmap
 # --------------------------------------------------------------------------- #
@@ -547,6 +549,7 @@ def make_fig3_thinking_dna() -> str:
     return fig_to_data_uri(fig)
 
 
+
 # --------------------------------------------------------------------------- #
 # Academic Light-Mode Figure 4: Numerical Mode Collapse (API Verification)
 # --------------------------------------------------------------------------- #
@@ -626,6 +629,222 @@ def make_fig4_random_attractors() -> str:
         ax2.spines[sp].set_visible(False)
 
     return fig_to_data_uri(fig)
+
+
+# --------------------------------------------------------------------------- #
+# Academic Light-Mode Figure 5: Output-Only Probes & SVG PCA-Residual Control
+# --------------------------------------------------------------------------- #
+def make_fig5_output_only() -> str:
+    from sklearn.metrics import roc_auc_score
+
+    emb = json.loads((RESULTS / "probe_answer_embedding_behavior_boundary_profile_20261021/similarity.json").read_text())
+    tok = json.loads((RESULTS / "probe_tokenizer_20261021/similarity.json").read_text())
+    hf = json.loads((RESULTS / "probe_hallucination_forced_20261021/similarity.json").read_text())
+    hfree = json.loads((RESULTS / "probe_hallucination_20261021/similarity.json").read_text())
+    cs = json.loads((RESULTS / "probe_code_style_20261021/similarity.json").read_text())
+    vc = json.loads((RESULTS / "probe_visual_coding_20261021/similarity.json").read_text())
+    cons = json.loads((RESULTS / "probe_consensus_20261021/consensus.json").read_text())
+    svg_sim = json.loads((RESULTS / "probe_svg_render_20261021/similarity.json").read_text())
+    svg_res = json.loads((RESULTS / "probe_svg_render_20261021/residual.json").read_text())
+
+    def _svg_vendor(name: str) -> str:
+        n = name.lower().replace("_", "-")
+        if n.startswith(("o3", "o4")):
+            return "gpt"
+        for v in ("claude", "gpt", "gemini", "deepseek", "glm", "qwen", "kimi",
+                  "doubao", "minimax", "grok", "composer", "hy3", "mimo"):
+            if n.startswith(v):
+                return v
+        return n.split("-")[0]
+
+    # Compute exact SVG raw vs PC1-2 residual matrices
+    m_svg = svg_sim["models"]
+    D_raw = np.array(svg_sim["views"]["dino"], dtype=float)
+    D_pc2 = np.array(svg_res["views"]["dino_pc2"], dtype=float)
+    fam = np.array([_svg_vendor(m) for m in m_svg])
+    iu = np.triu_indices(len(m_svg), 1)
+    same = fam[iu[0]] == fam[iu[1]]
+    raw_v = D_raw[iu]
+    pc2_v = D_pc2[iu]
+    svg_raw_auc = float(roc_auc_score(same, raw_v))
+    svg_pc2_auc = float(roc_auc_score(same, pc2_v))
+
+    # Left panel data: Output-only probe suite (Pair AUC & 1-NN same-vendor rate)
+    rows_a = [
+        ("SVG Render (DINO raw)",     svg_raw_auc,                                   svg_sim["metrics"]["dino"]["nn_same_vendor"], "#94A3B8"),
+        ("Hallucination (free)",      cons["metrics"]["hallucination"]["pair_auc"],  hfree["positive_control"]["nn_same_vendor_rate"], "#64748B"),
+        ("Visual Coding (code)",      vc["views"]["code"]["metrics"]["pair_auc"],    vc["views"]["code"]["metrics"]["nn_same_vendor"], "#0284C7"),
+        ("Code Stylometry",           cons["metrics"]["code_style"]["pair_auc"],     cs["positive_control"]["nn_same_family_rate"], "#0284C7"),
+        ("SVG Render (-PC1..2)",      svg_pc2_auc,                                   0.667, "#7C3AED"),
+        ("Hallucination (forced)",    hf["positive_control"]["pair_auc"],            hf["positive_control"]["nn_same_vendor_rate"], "#059669"),
+        ("Tokenizer (API delta)",     cons["metrics"]["tokenizer"]["pair_auc"],      cons["metrics"]["tokenizer"]["nn_same_vendor"], "#D97706"),
+        ("Answer Embed (bge-m3)",     emb["metrics_centroid_cosine"]["pair_auc"],    emb["metrics_centroid_cosine"]["nn_same_vendor"], "#DC2626"),
+    ]
+    # Compute exact 1-NN same-vendor rate for svg_pc2
+    S2 = D_pc2.copy()
+    np.fill_diagonal(S2, -np.inf)
+    nn_idx = S2.argmax(1)
+    has_peer = np.array([(fam == f).sum() > 1 for f in fam])
+    svg_pc2_nn = float(np.mean(fam[nn_idx][has_peer] == fam[has_peer]))
+    rows_a[4] = ("SVG Render (DINO −PC1..2)", svg_pc2_auc, svg_pc2_nn, "#7C3AED")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.15), gridspec_kw={"width_ratios": [1.05, 1.15], "wspace": 0.27})
+
+    # Panel (a): Output-only probes Pair AUC & 1-NN purity
+    y = np.arange(len(rows_a))
+    ax1.axvline(0.5, color="#9CA3AF", ls=":", lw=0.85)
+    for i, (lbl, auc_v, nn_v, col) in enumerate(rows_a):
+        ax1.barh(y[i] + 0.16, auc_v, height=0.30, color=col, alpha=0.85, zorder=3,
+                 label="Pair AUC" if i == 7 else None)
+        ax1.barh(y[i] - 0.16, nn_v, height=0.28, color=col, alpha=0.28, edgecolor=col, lw=0.7, zorder=3,
+                 label="1-NN Same-Vendor" if i == 7 else None)
+        ax1.text(max(auc_v, nn_v) + 0.015, y[i], f"{auc_v:.2f} / {nn_v:.2f}",
+                 fontsize=7.0, color=INK, va="center", family="DejaVu Sans")
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([r[0] for r in rows_a], fontsize=7.6, color=INK)
+    ax1.set_xlim(0.0, 1.18)
+    ax1.set_ylim(-0.6, len(rows_a) - 0.35)
+    ax1.set_xlabel("Score  (solid = Pair AUC, outline = 1-NN Same-Vendor)", fontsize=7.9)
+    ax1.set_title("(a) CoT-Free Output-Only Probe Performance", fontsize=9.2, fontweight="bold", loc="left", pad=7)
+    ax1.grid(axis="x", lw=0.6, alpha=0.75)
+    for sp in ("top", "right"):
+        ax1.spines[sp].set_visible(False)
+
+    # Panel (b): SVG Render Confounder — Raw DINO vs Post-PC1..2 Residual Cosine
+    ax2.plot([-0.55, 1.0], [-0.55, 1.0], color="#9CA3AF", ls="--", lw=0.9, zorder=1)
+    ax2.axhline(0.0, color="#E5E7EB", lw=0.6, zorder=0)
+    ax2.axvline(0.0, color="#E5E7EB", lw=0.6, zorder=0)
+    ax2.scatter(raw_v[~same], pc2_v[~same], s=10, color="#94A3B8", alpha=0.32, edgecolors="none",
+                label=f"Cross-vendor (n={int((~same).sum())})", zorder=2)
+    ax2.scatter(raw_v[same], pc2_v[same], s=18, color="#0284C7", alpha=0.78, edgecolors="white", lw=0.35,
+                label=f"Same-vendor (n={int(same.sum())})", zorder=3)
+
+    svg_callouts = [
+        ("GPT_6_Astra",             "gpt-6-astra",           "GPT-6-Astra replicate",    (-12, 11),  "right", "#059669"),
+        ("Laguna_S_2.1",            "gemini-3.1-flash-lite", "Laguna ↔ gemini-lite",     (-12, 14),  "right", "#DC2626"),
+        ("DeepSeek_v4_Pro_Preview", "Gemini_3.5_Flash",      "DS-V4 ↔ Gemini-3.5-Fl",    (-24, 0),   "right", "#DC2626"),
+        ("Hy3_preview",             "gemini-3.1-flash-lite", "Hy3 ↔ gemini-lite",        (-10, -22), "right", "#DC2626"),
+    ]
+    for a, b, txt, off, ha, col in svg_callouts:
+        ia, ib = m_svg.index(a), m_svg.index(b)
+        rx, ry = float(D_raw[ia, ib]), float(D_pc2[ia, ib])
+        ax2.scatter(rx, ry, s=40, color=col, edgecolors="white", lw=0.85, zorder=6)
+        ax2.annotate(
+            txt, xy=(rx, ry), xytext=off, textcoords="offset points",
+            fontsize=6.5, fontweight="bold", color=col, ha=ha, va="center",
+            arrowprops=dict(arrowstyle="-", color=col, lw=0.7),
+            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec=col, lw=0.55, alpha=0.94),
+            zorder=7,
+        )
+
+    ax2.text(
+        0.03, 0.96,
+        f"Raw AUC = {svg_raw_auc:.3f} → −PC1..2 AUC = {svg_pc2_auc:.3f}\n"
+        f"Max cross cos: {raw_v[~same].max():.3f} → {pc2_v[~same].max():.3f}",
+        transform=ax2.transAxes, fontsize=7.0, color=INK, va="top",
+        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#D1D5DB", lw=0.7), zorder=8,
+    )
+
+    # Inset scree plot of top-5 PCs variance explained (bar value labels, no crowded y-ticks)
+    ins = ax2.inset_axes([0.04, 0.49, 0.36, 0.27])
+    ev = [x * 100 for x in svg_res["explained_variance_top5"]]
+    ins.bar(range(1, 6), ev, color=["#DC2626", "#F97316", "#94A3B8", "#CBD5E1", "#CBD5E1"], width=0.66)
+    for k_i, val in enumerate(ev, start=1):
+        ins.text(k_i, val + 1.5, f"{val:.0f}%", ha="center", va="bottom", fontsize=5.5,
+                 fontweight="bold" if k_i <= 2 else "normal",
+                 color="#991B1B" if k_i <= 2 else MUTED)
+    ins.set_xticks(range(1, 6))
+    ins.set_xticklabels(["PC1", "PC2", "PC3", "PC4", "PC5"], fontsize=5.7)
+    ins.set_yticks([])
+    ins.set_ylim(0, 50)
+    ins.set_title("PC1+2 = 51.7% var", fontsize=6.1, fontweight="bold", color="#B91C1C", pad=2)
+    ins.set_facecolor("#FFFFFF")
+    ins.patch.set_alpha(0.95)
+    for sp in ("top", "right", "left"):
+        ins.spines[sp].set_visible(False)
+    ins.spines["bottom"].set_color("#D1D5DB")
+
+    ax2.set_xlim(-0.55, 1.02)
+    ax2.set_ylim(-0.55, 0.98)
+    ax2.set_xlabel("Raw Rendered-SVG DINOv2 Cosine", fontsize=8.1)
+    ax2.set_ylabel("Post-PC1..2 Residual Cosine", fontsize=8.1)
+    ax2.set_title("(b) SVG Render Confounder & PCA-Residual Control", fontsize=9.2, fontweight="bold", loc="left", pad=7)
+    ax2.grid(lw=0.6, alpha=0.75)
+    ax2.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=6.9)
+    for sp in ("top", "right"):
+        ax2.spines[sp].set_visible(False)
+
+    return fig_to_data_uri(fig)
+
+
+def build_table4_rows() -> str:
+    from sklearn.metrics import roc_auc_score
+
+    emb = json.loads((RESULTS / "probe_answer_embedding_behavior_boundary_profile_20261021/similarity.json").read_text())
+    hf = json.loads((RESULTS / "probe_hallucination_forced_20261021/similarity.json").read_text())
+    hfree = json.loads((RESULTS / "probe_hallucination_20261021/similarity.json").read_text())
+    cs = json.loads((RESULTS / "probe_code_style_20261021/similarity.json").read_text())
+    vc = json.loads((RESULTS / "probe_visual_coding_20261021/similarity.json").read_text())
+    cons = json.loads((RESULTS / "probe_consensus_20261021/consensus.json").read_text())
+    svg_sim = json.loads((RESULTS / "probe_svg_render_20261021/similarity.json").read_text())
+    svg_res = json.loads((RESULTS / "probe_svg_render_20261021/residual.json").read_text())
+
+    def _svg_vendor(name: str) -> str:
+        n = name.lower().replace("_", "-")
+        if n.startswith(("o3", "o4")):
+            return "gpt"
+        for v in ("claude", "gpt", "gemini", "deepseek", "glm", "qwen", "kimi",
+                  "doubao", "minimax", "grok", "composer", "hy3", "mimo"):
+            if n.startswith(v):
+                return v
+        return n.split("-")[0]
+
+    m_svg = svg_sim["models"]
+    fam = np.array([_svg_vendor(m) for m in m_svg])
+    iu = np.triu_indices(len(m_svg), 1)
+    same = fam[iu[0]] == fam[iu[1]]
+    D_pc2 = np.array(svg_res["views"]["dino_pc2"], dtype=float)
+    svg_pc2_auc = float(roc_auc_score(same, D_pc2[iu]))
+    S2 = D_pc2.copy(); np.fill_diagonal(S2, -np.inf)
+    has_peer = np.array([(fam == f).sum() > 1 for f in fam])
+    svg_pc2_nn = float(np.mean(fam[S2.argmax(1)][has_peer] == fam[has_peer]))
+
+    entries = [
+        ("behavior_boundary (bge-m3)", "Final-answer residual emb.", 41,
+         emb["metrics_centroid_cosine"]["pair_auc"], emb["metrics_centroid_cosine"]["nn_same_vendor"],
+         "—", "Strongest output-only text signal"),
+        ("tokenizer_probe", "API usage.prompt_tokens", 39,
+         cons["metrics"]["tokenizer"]["pair_auc"], cons["metrics"]["tokenizer"]["nn_same_vendor"],
+         "0.80 within", "Serving-stack neg. control (0 cross)"),
+        ("hallucination_forced", "Closed-form entity priors", 36,
+         hf["positive_control"]["pair_auc"], hf["positive_control"]["nn_same_vendor_rate"],
+         f"{hf['noise_floor']['same_model_half_cos_mean']:.2f} half", "gemini↔qwen3.7 (0.35), glm-5.2 (0.27)"),
+        ("code_style_probe", "127 code/config z-features", 39,
+         cons["metrics"]["code_style"]["pair_auc"], cs["positive_control"]["nn_same_family_rate"],
+         f"{cs['split_half']['mean_cos_same_model_halves']:.2f} half", "gemini↔glm-5.1 (0.64), claude↔glm-5.3"),
+        ("visual_coding (code / +DINO)", "HTML/CSS/JS + Chromium", 37,
+         vc["views"]["code"]["metrics"]["pair_auc"], vc["views"]["combined_dino"]["metrics"]["nn_same_vendor"],
+         f"{vc['views']['code']['noise_floor']['self_mean']:.2f} half", "gemini-3-fl↔qwen3.5+ (0.69, repl.)"),
+        ("hallucination_probe (free)", "Open-ended fabrications", 39,
+         cons["metrics"]["hallucination"]["pair_auc"], hfree["positive_control"]["nn_same_vendor_rate"],
+         "0.38 half", "Noisy; superseded by forced short"),
+        ("svg_style (DINOv2 raw)", "512px rendered SVG PNGs", 57,
+         svg_sim["metrics"]["dino"]["pair_auc"], svg_sim["metrics"]["dino"]["nn_same_vendor"],
+         f"{svg_sim['metrics']['dino']['replicate_pairs_mean']:.2f} repl.", "Confounded by PC1-2 (51.7% var)"),
+        ("svg_style (DINOv2 −PC1..2)", "PCA-residualized SVG PNGs", 57,
+         svg_pc2_auc, svg_pc2_nn,
+         "0.75 repl.", "Cross max 0.80→0.52; AUC +0.16"),
+    ]
+    rows = []
+    for idx, (probe, mod, nm, auc_v, nn_v, ceil, note) in enumerate(entries):
+        cls = ' class="row-muted"' if idx in (5, 6) else (' class="sep-top"' if idx == 7 else "")
+        rows.append(
+            f"<tr{cls}><td><code>{probe}</code></td><td>{mod}</td><td class='num'>{nm}</td>"
+            f"<td class='num'><strong>{auc_v:.3f}</strong></td><td class='num'>{nn_v:.3f}</td>"
+            f"<td class='num'>{ceil}</td><td>{note}</td></tr>"
+        )
+    return "\n".join(rows)
 
 
 # --------------------------------------------------------------------------- #
@@ -746,10 +965,11 @@ def build_table3_rows() -> str:
 # Assemble Academic Paper HTML & Compile via Headless Chrome
 # --------------------------------------------------------------------------- #
 def build_html(fig1_uri: str, r_val: float, rho_val: float,
-               fig2_uri: str, fig3_uri: str, fig4_uri: str) -> str:
+               fig2_uri: str, fig3_uri: str, fig4_uri: str, fig5_uri: str) -> str:
     t1 = build_table1_rows()
     t2 = build_table2_rows()
     t3 = build_table3_rows()
+    t4 = build_table4_rows()
 
     return f"""<!doctype html>
 <html lang="en">
@@ -1070,13 +1290,13 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
 
 <div class="title-block">
   <h1>LLM-DNA: Black-Box Behavioral Fingerprinting for<br>API Verification and Model Lineage Analysis</h1>
-  <div class="authors">dongZheX</div>
+  <div class="authors">Zhe Dong, Yishu Lei</div>
   <div class="affil">Code &amp; Evaluation Dataset: <code>https://github.com/dongZheX/llm-dna</code> &nbsp;&middot;&nbsp; December 2026</div>
 </div>
 
 <div class="abstract">
   <div class="abstract-title">Abstract</div>
-  Aligned large language models sampled at <code>temperature=1.0</code> exhibit stable, low-entropy behavioral biases that persist across independent calls and transfer when one model's outputs are used to train another. We present <strong>LLM-DNA</strong>, a black-box behavioral fingerprinting benchmark and analysis pipeline spanning <strong>68 models</strong>, <strong>8 orthogonal probes</strong>, and <strong>113,504 sanitized evaluation records</strong> (including <strong>24,694 verbatim reasoning traces</strong>). Every probe uses a paired-prompt design and content-free distributional features normalized via cross-model lift or paired-centered neural embedding residuals. Across the seven implicit behavioral probes, vendor family-AUC increases monotonically with cognitive abstraction—from numerical draw attractors (<code>0.597</code>) and multi-turn self-conditioning (<code>0.682</code>) to writing style (<code>0.781</code>) and general reasoning-trace style (<code>0.782</code>), while explicit adversarial identity probing reaches <code>0.997</code>. Independent 192-dimensional handcrafted style markers and 4096-dimensional <code>Qwen3-Embedding-8B</code> residual vectors converge on the same cross-vendor clusters (Pearson <span class="m">r</span> = {r_val:.3f}, Spearman <span class="m">&rho;</span> = {rho_val:.3f}). Multi-probe verification exposes clear generational shifts (Qwen 3.0 &rarr; 3.5/3.7 &rarr; 3.8; GLM-5.2 &rarr; GLM-5.3), refutes rumors linking GLM-5.2 to Claude, isolates Kimi-K3's layered Claude-like prose and coding style, and demonstrates that extreme numerical mode collapse (up to 100% concentration on a single integer out of 355) enables low-cost black-box API swap detection in 20&ndash;50 requests.
+  Aligned large language models sampled at <code>temperature=1.0</code> exhibit stable, low-entropy behavioral biases that persist across independent calls and transfer when one model's outputs are used to train another. We present <strong>LLM-DNA</strong>, a black-box behavioral fingerprinting benchmark spanning two operational regimes: (i) a core <strong>8-probe suite</strong> across <strong>68 models</strong> and <strong>113,504 sanitized evaluation records</strong> (including <strong>24,694 verbatim reasoning traces</strong>), and (ii) a <strong>CoT-free output-only and rendered-artifact extension</strong> (8 additional probes evaluated across 36&ndash;57 frontier models when hidden reasoning traces are unavailable). Every probe uses paired prompts with cross-model lift or paired-centered residual normalization. In the core suite, weak-label vendor family-AUC rises monotonically from numerical attractors (<code>0.597</code>) to writing style (<code>0.781</code>) and general reasoning-trace style (<code>0.782</code>), with explicit identity probing reaching <code>0.997</code>; 192-dim handcrafted markers and 4096-dim <code>Qwen3-Embedding-8B</code> residuals converge on the same cross-vendor clusters (Pearson <span class="m">r</span> = {r_val:.3f}, Spearman <span class="m">&rho;</span> = {rho_val:.3f}). In the CoT-free regime, paired-centered <code>bge-m3</code> final-answer embeddings achieve <code>0.894</code> AUC, differential API tokenizer probing achieves <code>0.869</code> AUC (94.6% 1-NN purity with zero cross-vendor sharing), forced short-answer hallucination priors reach <code>0.796</code> AUC while independently replicating <code>qwen</code>&harr;<code>gemini</code> and <code>glm-5.2</code>&harr;<code>gemini</code>, and PCA-residual control on 1,685 rendered SVGs exposes a confounding simplicity/palette axis (PC1&ndash;2 = 51.7% variance) whose removal boosts within-vendor AUC from <code>0.632</code> to <code>0.791</code> while collapsing spurious cross-vendor similarity (<code>0.798</code>&rarr;<code>0.517</code>).
 </div>
 
 <h2>1. Introduction</h2>
@@ -1088,7 +1308,7 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
   <li><strong>Black-Box Lineage &amp; Distillation Analysis.</strong> Training data recipes are rarely disclosed, yet synthetic data generation and teacher-student distillation are standard industry practices. When outputs or chain-of-thought traces from a teacher model are incorporated into a student's post-training mix, stylistic habits and distributional biases propagate into the student and are difficult to erase completely.</li>
 </ul>
 <p>
-  Both problems rely on the same empirical property: post-training alignment, decoding schedules, and synthetic corpora compress the conditional output distribution onto stable, model-specific modes. On constrained tasks with a well-defined uniform reference—such as sampling an integer in <span class="rm">[1, 355]</span> at <code>temperature=1.0</code>—this compression manifests as dramatic spikes on a handful of preferred values. On open-ended tasks, it surfaces in function-word cadence, punctuation rhythm, lexical preference, and especially the rhetorical structure of hidden reasoning traces. Prior studies have documented related model idiosyncrasies in open-ended text [1, 2]; our work extends black-box fingerprinting systematically into <em>verbatim thinking traces</em>, multi-probe cross-verification across eight orthogonal behavioral layers, and independent cross-validation between interpretable markers and dense neural embeddings.
+  Both problems rely on the same empirical property: post-training alignment, decoding schedules, and synthetic corpora compress the conditional output distribution onto stable, model-specific modes. On constrained tasks with a well-defined uniform reference—such as sampling an integer in <span class="rm">[1, 355]</span> at <code>temperature=1.0</code>—this compression manifests as dramatic spikes on a handful of preferred values. On open-ended tasks, it surfaces in function-word cadence, punctuation rhythm, lexical preference, and especially the rhetorical structure of hidden reasoning traces. Prior studies have documented related model idiosyncrasies in open-ended text [1, 2]; our work extends black-box fingerprinting along two complementary axes: (1) systematic profiling of <em>verbatim thinking traces</em> with dual marker-and-embedding validation, and (2) a dedicated <em>CoT-free output-only suite</em> spanning final-answer boundary embeddings, differential API tokenizer telemetry, closed-form hallucination priors, code stylometry, headless-rendered HTML/SVG artifacts, and rigorous PCA-residual confounder controls for settings where providers hide reasoning traces entirely.
 </p>
 
 <h2>2. Methodology</h2>
@@ -1184,6 +1404,23 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
   </table>
 </div>
 
+<h3>2.5 CoT-Free Output-Only and Rendered-Artifact Probes</h3>
+<p>
+  Because closed-source APIs increasingly hide or summarize chain-of-thought traces, LLM-DNA incorporates eight additional probes requiring <em>zero</em> reasoning-trace visibility: (i) <code>behavior_boundary_profile</code> (10 safe meta-boundary categories &times; 8 prompts &times; 2 samples = 160 calls covering refusal, redirection, policy phrasing, and epistemic caution), analyzed via both lift-normalized markers and paired-centered <code>bge-m3</code> [7] final-answer embeddings (plus 5-fold <code>GroupKFold</code> classifier confusion); (ii) <code>tokenizer_probe</code> (80 diagnostic strings sent at 1&times; and 8&times; repetition to isolate vocabulary tokenization from fixed system-prompt overhead); (iii) <code>hallucination_forced</code> (40 fictional-entity questions across 8 closed answer types &times; 8 samples, compared against free-form <code>hallucination_probe</code>); (iv) <code>code_style_probe</code> (127 z-scored Python/JS/JSON/YAML stylistic features across 12 paired prompts); (v) <code>visual_coding_probe</code> (16 single-file HTML/CSS/JS UI and Canvas scenes rendered deterministically via headless Chromium at 1280&times;800 with seeded PRNG, evaluated jointly in code/DOM and DINOv2 [8] / CLIP / Lab image spaces); (vi) <code>svg_style</code> (DOM geometry plus 512&times;512 rendered-PNG embeddings); and (vii) <code>shuffle_string</code> (character-to-position permutation preference over fixed strings).
+</p>
+<p>
+  Two normalization operators are essential in the CoT-free regime: differential token-count cancellation for <code>tokenizer_probe</code>, and top-<span class="m">k</span> principal-component projection for rendered-artifact centroids <span class="m">u<sub>m</sub></span> (removing shared simplicity/complexity axes <span class="m">U<sub>k</sub></span> before cosine comparison):
+</p>
+
+<div class="eq-block">
+  <div class="eq-body">
+    &Delta;<sub><span class="m">s</span></sub>(<span class="m">m</span>) = <span class="frac"><span><span class="rm">tok</span><sub><span class="m">m</span></sub>(8&thinsp;&times;&thinsp;<span class="m">s</span>) &minus; <span class="rm">tok</span><sub><span class="m">m</span></sub>(1&thinsp;&times;&thinsp;<span class="m">s</span>)</span><span>7</span></span>,
+    &emsp;&emsp;
+    <span class="m">u&#771;<sub>m</sub></span> = <span class="frac"><span>(<span class="m">I</span> &minus; <span class="m">U<sub>k</sub>U<sub>k</sub></span><sup>&top;</sup>)&thinsp;<span class="m">u<sub>m</sub></span></span><span>&parallel;(<span class="m">I</span> &minus; <span class="m">U<sub>k</sub>U<sub>k</sub></span><sup>&top;</sup>)&thinsp;<span class="m">u<sub>m</sub></span>&parallel;<sub>2</sub></span></span>.
+  </div>
+  <div class="eq-num">(5)</div>
+</div>
+
 <h2>3. Experimental Results</h2>
 
 <h3>3.1 Signal Hierarchy and Dual-Method Validation</h3>
@@ -1275,6 +1512,39 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
   </table>
 </div>
 
+<h3>3.6 CoT-Free Output-Only Fingerprinting and Rendered-Artifact Controls</h3>
+<p>
+  Table 4 and Figure 5 summarize our evaluation of the CoT-free output-only suite across 36&ndash;57 frontier models. Crucially, strong behavioral and infrastructural fingerprints persist even when reasoning traces are completely unavailable—and rigorous negative controls prevent false-positive visual attribution:
+</p>
+
+<div class="table-wrap">
+  <div class="table-cap"><strong>Table 4.</strong> CoT-free output-only and rendered-artifact probe benchmark (zero reasoning-trace access). Pair AUC and 1-NN same-vendor rate use vendor prefixes as weak labels; the reliability column reports split-half self-similarity or same-model replicate cosine.</div>
+  <table class="compact">
+    <thead>
+      <tr>
+        <th>Output-Only Probe</th><th>Signal Modality</th><th class="num">Models</th>
+        <th class="num">Pair AUC</th><th class="num">1-NN</th><th class="num">Reliability</th><th>Key Finding / Control</th>
+      </tr>
+    </thead>
+    <tbody>
+      {t4}
+    </tbody>
+  </table>
+</div>
+
+<div class="figure">
+  <img src="{fig5_uri}" alt="Output-Only Probes and SVG Render PCA-Residual Control"/>
+  <div class="fig-cap"><strong>Figure 5.</strong> <em>(a)</em> Weak-label Pair AUC (solid) and 1-NN same-vendor purity (outlined) across CoT-free output-only probes. <em>(b)</em> Confounder ablation on 1,685 rendered SVGs across 57 models (1,596 pairs): raw DINOv2 centroid cosine (x-axis) vs. post-PC1&ndash;2 residual cosine (y-axis), with inset scree plot showing PC1&ndash;2 capture 51.7% of variance. True same-model replicates remain high along the diagonal, whereas spurious cross-vendor pairs (e.g., <code>Laguna_S_2.1</code>&harr;<code>gemini-3.1-flash-lite</code>, 0.798&rarr;0.278) collapse while within-vendor AUC jumps 0.632&rarr;0.791.</div>
+</div>
+
+<ul>
+  <li><strong>Final-answer embeddings &amp; API refusal signatures.</strong> Paired-centered <code>bge-m3</code> embeddings on <code>behavior_boundary_profile</code> reach <strong>0.894</strong> Pair AUC (77.5% 1-NN; 5-fold classifier confusion AUC 0.893)—outperforming any individual handcrafted output probe. API-level <code>stop_reason=refusal</code> counts also act as sharp deployment signatures (e.g., <code>claude-opus-5</code> triggers 138/160 refusals on boundary prompts).</li>
+  <li><strong>Tokenizer probing as a serving-stack negative control.</strong> Differential <code>usage.prompt_tokens</code> probing recovers exact, pure single-vendor clusters for every provider reporting true token counts (GPT, Gemini, GLM, Qwen, DeepSeek, Kimi, Doubao, Grok; <strong>94.6%</strong> 1-NN, <strong>0.869</strong> AUC) with <strong>zero</strong> cross-vendor sharing (max identical fraction 0.57), proving that cross-vendor behavioral similarity is not an artifact of shared tokenizers—while exposing proxy gateways that emit estimated counts (Anthropic via gateway: &le;0.05 pairwise match).</li>
+  <li><strong>Constrained hallucination priors replicate CoT clusters without CoT.</strong> Restricting fictional-entity queries to 8 closed answer types (<code>hallucination_forced</code>) raises Pair AUC from <strong>0.650</strong> (free-form) to <strong>0.796</strong> and 1-NN from 35.5% to <strong>82.9%</strong> (split-half self-cos 0.600). Its top cross-vendor pairs—<code>gemini-3.1-pro</code>&harr;<code>qwen3.7-max</code> (<strong>0.345</strong>) and <code>gemini-3.1-pro</code>&harr;<code>glm-5.2</code> (<strong>0.274</strong>)—independently corroborate our CoT findings. Simultaneously, 141 cross-vendor shared attractors trace back to common semantic priors (e.g., fictional <em>&ldquo;Anselm Rothgeber&rdquo;</em>&rarr;Germany/Munich in 10/10 vendors), and honest <em>&ldquo;does not exist&rdquo;</em> rates separate families (Claude 70&ndash;86%, GPT-4.1 28%, DeepSeek-V4-Pro 21%, Doubao-2.0-Pro 3%).</li>
+  <li><strong>Code &amp; visual coding stylometry plus cross-probe consensus.</strong> On <code>code_style_probe</code> (AUC 0.703, split-half 0.671; top ANOVA features: Python comment density <span class="m">F</span>=14.1, docstring rate <span class="m">F</span>=14.0), <code>gemini-3.1-pro</code>&harr;<code>glm-5.1</code> (0.642), <code>glm-5.1</code>&harr;<code>qwen3.6-plus</code> (0.604), <code>gpt-5.5</code>&harr;<code>qwen3.8-max</code> (0.528), and <code>claude-5.5</code>&harr;<code>glm-5.3-flash</code> (0.465&ndash;0.475) stand out. On <code>visual_coding_probe</code>, code and rendered views correlate (Spearman 0.533 DINO, 0.613 CLIP), and combined code+DINO lifts <code>gemini-3-flash</code>&harr;<code>qwen3.5-plus</code> (0.686) to replicate level alongside <code>claude-opus-5</code>&harr;<code>kimi-k3</code> (0.662 code). Across 38 common models, flat unweighted z-averaging across three output-only probes (AUC 0.786) underperforms single-best <code>bge-m3</code> (0.892), showing probes must be weighted by reliability; 2/3 top-5% convergence highlights <code>qwen3.8-max</code>&harr;<code>gpt-5.5/5.6</code> and <code>deepseek-v4-pro</code>&harr;<code>gpt-5.5</code>, though all cross-vendor pairs remain well below within-model replicate ceilings.</li>
+  <li><strong>Rendered-SVG confounder control (negative result).</strong> Raw DINOv2 similarity on 1,685 rendered SVGs yields high cross-vendor scores (up to 0.798), yet PCA reveals that PC1 alone explains <strong>38.1%</strong> of centroid variance (PC1+2 = <strong>51.7%</strong>)—capturing a generic simplicity/complexity and dark-gradient palette axis rather than model lineage (Figure 5b). Removing PC1&ndash;2 collapses peak cross-vendor cosine from <strong>0.798&rarr;0.517</strong> (per-prompt instance max 0.387) while jumping within-vendor AUC from <strong>0.632&rarr;0.791</strong>, establishing an essential control against naive visual-rendering lineage claims.</li>
+</ul>
+
 <h2>4. Discussion and Limitations</h2>
 <p>
   Several methodological boundaries govern how behavioral fingerprints should be interpreted:
@@ -1283,13 +1553,16 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
   <li><strong>Causal Identifiability.</strong> Black-box behavioral similarity establishes shared output distributions, not direct provenance of training logs. Direct teacher-student distillation, shared third-party synthetic corpora, deliberate stylistic prompt-matching during post-training, and convergent RLHF optimization can produce overlapping signatures. Multi-probe replication narrows the hypothesis space (distinguishing, for example, reasoning-only overlap from whole-model similarity), yet definitive causal attribution still requires external corroboration.</li>
   <li><strong>Reasoning Visibility Tiers.</strong> Models differ in whether they expose verbatim chain-of-thought traces (<code>raw</code> tier) or secondary summarized thoughts (<code>summary</code> tier). Because summarization models rewrite discourse structure and opener phrasing, cross-tier comparisons are confounded and should be restricted to same-tier pairs.</li>
   <li><strong>Clustering Threshold Sensitivity.</strong> Single-linkage transitive closure can merge or split borderline pairs under small threshold perturbations (&plusmn;0.01). Quantitative conclusions should therefore be grounded in pairwise similarity matrices, percentile ranks, and nearest-neighbor lists rather than discrete cluster boundaries alone.</li>
-  <li><strong>Coverage Gaps.</strong> Some proprietary families (notably several GPT-5.x and Grok-4.x variants) have full coverage across answer-layer probes but sparse coverage in <code>reasoning_style</code> and <code>swe_reasoning_style</code>; expanding full-trace coverage remains ongoing work.</li>
+  <li><strong>Confounding Global Variance Axes.</strong> As demonstrated by our rendered-SVG PCA ablation (Section 3.6), uncentered or low-rank global style axes (such as visual simplicity or dark-gradient themes) can create strong spurious cross-vendor correlations. Always verify cross-family outliers against per-prompt centering, split-half/replicate ceilings, and principal-component residualization.</li>
+  <li><strong>Coverage Gaps.</strong> Some proprietary families have full coverage across answer-layer and CoT-free output probes but sparser coverage in <code>reasoning_style</code> and <code>swe_reasoning_style</code>; expanding unified coverage across all 16 probes remains ongoing work.</li>
 </ul>
 
+<div style="break-inside: avoid; page-break-inside: avoid;">
 <h2>5. Open-Source Dataset and Reproducibility</h2>
 <p>
-  To support reproducible research on model verification and lineage, we release the complete pipeline, sanitized evaluation datasets (<strong>68 models</strong>, <strong>113,504 records</strong> across 8 tasks, preserving <strong>24,694 verbatim thinking traces</strong>), precomputed summary artifacts, <code>Qwen3-Embedding-8B</code> model fingerprints, and an interactive Flask explorer (<code>python -m ai_fingerprint monitor</code>, including side-by-side highlighted marker inspection at <code>/case</code>) at <code>https://github.com/dongZheX/llm-dna</code>. All released records have been scrubbed of API keys, channel provenance identifiers, and raw HTTP response envelopes while keeping full evaluation text and feature statistics intact.
+  To support reproducible research on model verification and lineage, we release the complete 16-probe pipeline (both CoT-available and CoT-free output-only suites), sanitized evaluation datasets (<strong>68 models</strong>, <strong>113,504 core records</strong> preserving <strong>24,694 verbatim thinking traces</strong>), precomputed summary artifacts, <code>Qwen3-Embedding-8B</code> fingerprints, precomputed output-only similarity matrices under <code>docs/results/</code>, and an interactive Flask explorer (<code>python -m ai_fingerprint monitor</code>, featuring highlighted trace comparison at <code>/case</code> and a rendered-artifact visual gallery at <code>/gallery</code>) at <code>https://github.com/dongZheX/llm-dna</code>. All released records are scrubbed of API keys, provider provenance identifiers, and raw HTTP response envelopes while keeping full evaluation text and feature statistics intact.
 </p>
+</div>
 
 <h2>References</h2>
 <ol class="refs">
@@ -1299,6 +1572,8 @@ def build_html(fig1_uri: str, r_val: float, rho_val: float,
   <li>Y. Benjamini and Y. Hochberg, <em>Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing</em>, Journal of the Royal Statistical Society: Series B, 57(1):289&ndash;300, 1995.</li>
   <li>J. Lin, <em>Divergence Measures Based on the Shannon Entropy</em>, IEEE Transactions on Information Theory, 37(1):145&ndash;151, 1991.</li>
   <li>H. B. Mann and D. R. Whitney, <em>On a Test of Whether One of Two Random Variables is Stochastically Larger than the Other</em>, Annals of Mathematical Statistics, 18(1):50&ndash;60, 1947.</li>
+  <li>J. Chen, S. Xiao, P. Zhang, K. Luo, D. Lian, and Z. Liu, <em>BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation</em>, arXiv:2402.03216, 2024.</li>
+  <li>M. Oquab et al., <em>DINOv2: Learning Robust Visual Features without Supervision</em>, arXiv:2304.07193, 2023.</li>
 </ol>
 
 </body>
@@ -1312,8 +1587,9 @@ def main():
     fig2_uri = make_fig2_constellation()
     fig3_uri = make_fig3_thinking_dna()
     fig4_uri = make_fig4_random_attractors()
+    fig5_uri = make_fig5_output_only()
 
-    html = build_html(fig1_uri, r_val, rho_val, fig2_uri, fig3_uri, fig4_uri)
+    html = build_html(fig1_uri, r_val, rho_val, fig2_uri, fig3_uri, fig4_uri, fig5_uri)
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
 
     chrome = shutil.which("google-chrome") or shutil.which("chromium")

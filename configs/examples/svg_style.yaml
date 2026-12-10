@@ -1,0 +1,17 @@
+providers:
+  - name: example
+    base_url: https://api.example.com/v1
+    api_key: REPLACE_ME
+    models:
+      - id: your-model-id
+        name: your-model-name
+
+tasks:
+  svg_style:
+    samples_per_case: 2
+    temperature: 0.2
+    max_tokens: 4096
+    reasoning: false
+    concurrency: 4
+    max_retries: 6
+    request_timeout: 180

@@ -69,6 +69,8 @@ class ApiClient:
                     data = json.loads(body)
                     ext = _extract_response(spec, data)
                     parsed = task.parse(ext["content"], task_cfg)
+                    if ext["finish_reason"] == "refusal" and getattr(task, "refusal_as_empty", False):
+                        parsed = {"valid": True, "parsed": {"text": "", "refusal": True}}
                     usage = ext["usage"]
                     rec = {
                         "task": task.name,
@@ -97,6 +99,13 @@ class ApiClient:
                         "ts": time.time(),
                         "latency": round(time.time() - t_start, 3),
                     }
+                    # Only finish_reason=stop (Anthropic: end_turn) counts as a complete answer;
+                    # anything else (length/content_filter/...) is retried. Refusal is exempt and
+                    # counted separately by the analyzers.
+                    fr = ext["finish_reason"]
+                    if getattr(task, "require_stop", True) and fr not in ("stop", "end_turn", "refusal"):
+                        rec["valid"] = False
+                        rec["error"] = f"finish_reason:{fr}"
                     if job:
                         rec["job_key"] = job["key"]
                         rec.update(job.get("meta") or {})
