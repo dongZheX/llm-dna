@@ -6,7 +6,7 @@
   <a href="#main-observations">Findings</a> &nbsp;·&nbsp;
   <a href="#design">Probes</a> &nbsp;·&nbsp;
   <a href="#usage">Usage</a> &nbsp;·&nbsp;
-  <a href="docs/REPORT.md">Technical Report</a>
+  <a href="docs/llm_dna_report.pdf">Technical Report (PDF)</a>
 </p>
 
 The idea is simple: aligned models sampled at `temperature=1.0` do not behave uniformly. Post-training, decoding, and synthetic data recipes leave stable, model-specific habits across everything from random number draws to how a model structures its chain of thought. Those habits are useful for two practical problems:
@@ -87,6 +87,9 @@ python -m ai_fingerprint monitor
 
 # Re-render the four figures in this README from data/*/summary.json
 python scripts/plots/readme_showcase.py
+
+# Rebuild the academic technical report PDF (docs/llm_dna_report.pdf)
+python scripts/build_paper.py
 ```
 
 ### Run on your own endpoints
@@ -104,7 +107,7 @@ EMBEDDING_API_URL=http://localhost:30000/v1/embeddings python scripts/compute_em
 python scripts/embedding_fingerprint.py
 ```
 
-For full methodology notes and earlier analysis write-ups, see [docs/REPORT.md](docs/REPORT.md).
+For the full methodology, equations, and multi-probe tables, read the [Technical Report (PDF)](docs/llm_dna_report.pdf).
 
 ## Caveats
 
