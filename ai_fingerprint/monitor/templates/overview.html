@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fingerprint of Machines · AI 模型指纹</title>
+<style>
+  :root{
+    --paper:#f4efe4; --paper-2:#efe9db; --card:#faf6ec; --ink:#241f18; --ink-2:#5c554700;
+    --muted:#8c8471; --faint:#b3ab98; --rule:#ddd4c1; --rule-2:#cbc1aa;
+    --accent:#a5372b;        /* vermilion / oxblood */
+    --accent-soft:#c67d4d;   /* terracotta */
+    --link:#3f5d86;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Roboto Mono",Menlo,Consolas,monospace;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; color:var(--ink); background:var(--paper);
+    font-family:var(--serif); font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(0,0,0,.018), transparent 55%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/></svg>");
+  }
+  .mono{ font-family:var(--mono); font-variant-numeric:tabular-nums; }
+  .sc{ font-variant:all-small-caps; letter-spacing:.09em; }
+
+  /* ---- masthead ---- */
+  header.masthead{
+    max-width:1180px; margin:0 auto; padding:34px 34px 0;
+  }
+  .kicker{ font-family:var(--mono); font-size:11px; letter-spacing:.34em; text-transform:uppercase;
+           color:var(--accent); margin-bottom:10px; }
+  .masthead h1{
+    font-family:var(--serif); font-weight:700; font-size:clamp(30px,5vw,52px);
+    line-height:1.02; margin:0 0 8px; letter-spacing:-.01em;
+    font-style:italic;
+  }
+  .masthead h1 .plain{ font-style:normal; }
+  .dek{ color:var(--muted); font-size:16px; max-width:60ch; margin:0 0 18px; }
+  .dek b{ color:var(--ink); font-weight:400; font-style:italic; }
+  .mast-rule{ border:none; border-top:2px solid var(--ink); margin:0; }
+  .mast-rule.thin{ border-top:1px solid var(--rule-2); margin-top:3px; }
+
+  /* ---- controls ---- */
+  .controls{ display:flex; flex-wrap:wrap; align-items:center; gap:18px 26px;
+             padding:14px 0 4px; font-family:var(--mono); font-size:12.5px; }
+  .controls .grp{ display:flex; align-items:center; gap:9px; }
+  .controls label.sc{ color:var(--muted); font-size:12px; }
+  select,input[type=search]{
+    font-family:var(--mono); font-size:12.5px; color:var(--ink);
+    background:var(--card); border:1px solid var(--rule-2); border-radius:2px;
+    padding:5px 8px; }
+  select:focus,input:focus{ outline:none; border-color:var(--accent); }
+  input[type=search]{ width:150px; }
+  .thr-wrap{ display:flex; align-items:center; gap:10px; }
+  input[type=range]{ -webkit-appearance:none; appearance:none; width:150px; height:2px;
+      background:var(--rule-2); border-radius:2px; cursor:pointer; }
+  input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:14px; height:14px;
+      border-radius:50%; background:var(--accent); border:2px solid var(--paper); box-shadow:0 0 0 1px var(--accent); }
+  input[type=range]::-moz-range-thumb{ width:14px; height:14px; border:2px solid var(--paper);
+      border-radius:50%; background:var(--accent); }
+  .thr-val{ color:var(--accent); font-weight:700; min-width:2.8em; }
+  button.link{ font-family:var(--mono); font-size:12px; background:none; border:none; color:var(--link);
+      cursor:pointer; padding:4px 2px; letter-spacing:.04em; }
+  button.link:hover{ color:var(--accent); text-decoration:underline; }
+
+  main{ max-width:1180px; margin:0 auto; padding:6px 34px 90px; }
+
+  /* ---- tabs ---- */
+  .tabs{ display:flex; gap:0; border-bottom:1px solid var(--rule-2); margin:24px 0 30px; flex-wrap:wrap; }
+  .tabs button{ font-family:var(--mono); font-size:12.5px; letter-spacing:.1em; text-transform:uppercase;
+      background:none; border:none; color:var(--muted); cursor:pointer; padding:11px 20px 12px;
+      border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .tabs button:hover{ color:var(--ink); }
+  .tabs button.active{ color:var(--accent); border-bottom-color:var(--accent); }
+  .panel{ display:none; animation:rise .5s ease both; }
+  .panel.active{ display:block; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
+
+  /* ---- sections ---- */
+  .section{ margin-bottom:46px; }
+  .section > .lead{ display:flex; align-items:baseline; gap:14px; margin:0 0 4px; }
+  .section .fig-no{ font-family:var(--mono); font-size:12px; color:var(--accent); letter-spacing:.1em; }
+  .section h2{ font-family:var(--serif); font-weight:700; font-size:21px; margin:0; letter-spacing:-.01em; }
+  .section .cap{ color:var(--muted); font-size:14px; margin:6px 0 20px; max-width:74ch; font-style:italic; }
+  .hr-thin{ border:none; border-top:1px solid var(--rule); margin:0 0 20px; }
+
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:34px; }
+  @media (max-width:980px){ .row2{ grid-template-columns:1fr; } }
+  .fig{ }
+  .fig h3{ font-family:var(--mono); font-size:12px; letter-spacing:.09em; text-transform:uppercase;
+      color:var(--ink); margin:0 0 3px; }
+  .fig .note{ color:var(--muted); font-size:12.5px; margin:0 0 14px; font-style:italic; }
+  .canvas-wrap{ position:relative; }
+  canvas{ display:block; max-width:100%; height:auto; }
+
+  /* ---- families ---- */
+  .families{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1px;
+             background:var(--rule); border:1px solid var(--rule); }
+  .fam-card{ background:var(--card); padding:16px 18px 15px; border-left:3px solid var(--fam); }
+  .fam-card .fam-title{ font-family:var(--serif); font-style:italic; font-size:15px; color:var(--ink);
+      margin-bottom:3px; }
+  .fam-card .fam-title .rn{ color:var(--fam); font-weight:700; font-style:normal; }
+  .fam-card .fam-sub{ font-family:var(--mono); font-size:10.5px; color:var(--muted); letter-spacing:.06em;
+      text-transform:uppercase; margin-bottom:10px; }
+  .fam-card .member{ font-family:var(--mono); font-size:13px; padding:2px 0; cursor:default;
+      display:flex; justify-content:space-between; gap:10px; border-radius:2px; }
+  .fam-card .member .src{ color:var(--faint); font-size:10.5px; }
+  .fam-band{ margin-top:11px; }
+  .singletons{ margin-top:22px; font-family:var(--mono); font-size:12px; color:var(--muted); line-height:2.1; }
+  .singletons .lbl{ text-transform:uppercase; letter-spacing:.1em; font-size:10.5px; margin-right:8px; }
+  .singletons .chip{ display:inline-block; border:1px solid var(--rule-2); background:var(--card);
+      border-radius:2px; padding:2px 9px; margin:2px 5px 2px 0; color:var(--ink); cursor:default; }
+
+  /* ---- grid of distributions ---- */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1px;
+         background:var(--rule); border:1px solid var(--rule); }
+  .mm{ background:var(--card); padding:12px 14px 10px; border-top:2px solid var(--fam); }
+  .mm .name{ font-family:var(--mono); font-size:13px; font-weight:600; display:flex;
+      justify-content:space-between; align-items:baseline; gap:8px; }
+  .mm .name .fam{ font-size:10px; color:var(--fam); font-weight:700; letter-spacing:.05em; }
+  .mm .meta{ font-family:var(--mono); font-size:10.5px; color:var(--muted); margin:3px 0 7px;
+      letter-spacing:.02em; }
+
+  /* ---- table ---- */
+  .tbl-wrap{ overflow-x:auto; }
+  table.tbl{ width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12.5px; }
+  table.tbl th,table.tbl td{ padding:7px 12px; text-align:right; white-space:nowrap;
+      border-bottom:1px solid var(--rule); }
+  table.tbl thead th{ border-bottom:1.5px solid var(--ink); color:var(--muted); font-weight:600;
+      text-transform:uppercase; letter-spacing:.06em; font-size:11px; cursor:pointer; user-select:none;
+      position:sticky; top:0; background:var(--paper); }
+  table.tbl thead th:hover{ color:var(--accent); }
+  table.tbl th.sorted::after{ content:' \25be'; color:var(--accent); }
+  table.tbl th.sorted.asc::after{ content:' \25b4'; color:var(--accent); }
+  table.tbl th.nosort{ cursor:default; } table.tbl th.nosort:hover{ color:var(--muted); }
+  table.tbl th:first-child,table.tbl td:first-child{ text-align:left; }
+  table.tbl td.top{ text-align:left; color:var(--muted); }
+  table.tbl tbody tr{ cursor:default; }
+  table.tbl tbody tr:hover{ background:var(--paper-2); }
+  .fam-sq{ display:inline-block; width:9px; height:9px; border-radius:1px; margin-right:8px;
+      vertical-align:middle; }
+
+  /* ---- cross-view highlight ---- */
+  [data-model].hl{ background:rgba(165,55,43,.10); box-shadow:inset 3px 0 0 var(--accent); }
+  .mm[data-model].hl{ box-shadow:inset 0 3px 0 var(--accent), 0 4px 18px rgba(0,0,0,.10); }
+  .dimmed [data-model]:not(.hl){ opacity:.34; }
+  .dimmed [data-model]:not(.hl) *{ }
+  .hl-box{ position:absolute; pointer-events:none; border:1.5px solid var(--accent); border-radius:1px;
+      box-shadow:0 0 0 1px rgba(244,239,228,.7); }
+
+  /* ---- colorbar ---- */
+  .cbar{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10.5px;
+      color:var(--muted); margin-top:12px; }
+  .cbar .bar{ height:9px; width:150px; border:1px solid var(--rule-2); border-radius:1px; }
+  .metric-toggle{ display:inline-flex; border:1px solid var(--rule-2); border-radius:2px; overflow:hidden;
+      margin-left:auto; }
+  .metric-toggle button{ font-family:var(--mono); font-size:10.5px; letter-spacing:.05em; padding:3px 9px;
+      background:var(--card); border:none; color:var(--muted); cursor:pointer; text-transform:uppercase; }
+  .metric-toggle button.on{ background:var(--accent); color:var(--paper); }
+  .fig h3.with-toggle{ display:flex; align-items:center; gap:10px; }
+
+  #tooltip{ position:fixed; pointer-events:none; z-index:80; display:none; max-width:280px;
+      background:var(--ink); color:var(--paper); border-radius:3px; padding:7px 10px;
+      font-family:var(--mono); font-size:11.5px; line-height:1.5; box-shadow:0 6px 22px rgba(0,0,0,.28); }
+  #tooltip b{ color:var(--accent-soft); }
+
+  .loading,.empty{ text-align:center; color:var(--muted); padding:70px 20px; font-style:italic; }
+  .empty .big{ font-family:var(--serif); font-size:20px; color:var(--ink); margin-bottom:14px; font-style:normal; }
+  .empty code{ font-family:var(--mono); background:var(--card); border:1px solid var(--rule-2);
+      border-radius:2px; padding:2px 8px; color:var(--accent); font-size:12.5px; }
+  .err{ color:var(--accent); padding:24px; font-style:italic; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="kicker">A Study in Machine Behaviour · 随机数先验指纹</div>
+  <h1>The Fingerprint <span class="plain">of</span> Machines</h1>
+  <p class="dek" id="dek">让每个模型反复报一个随机数,它们暴露出各自<b>固有的数字偏好</b>——据此把行为几乎一致的模型归为同一「家族」。</p>
+  <hr class="mast-rule"><hr class="mast-rule thin">
+  <div class="controls">
+    <div class="grp"><label class="sc">Task</label><select id="taskSel"></select></div>
+    <div class="grp" id="methodGrp"><label class="sc">尺度</label><select id="methodSel">
+        <option value="cosine">cosine · 分布形状</option>
+        <option value="chi2">chi² · 统计同分布</option>
+        <option value="attractor">attractor · 共享吸引子(粗)</option>
+        <option value="embedding">embedding · 语义向量</option>
+      </select></div>
+    <div class="grp"><label class="sc" id="thrLabel">同族阈值</label>
+      <div class="thr-wrap">
+        <input id="thrRange" type="range" min="0.60" max="0.995" step="0.005" value="0.90">
+        <span class="thr-val mono" id="thrVal">.900</span>
+      </div>
+    </div>
+    <div class="grp" id="minfracGrp" style="display:none"><label class="sc">吸引子占比≥</label>
+      <div class="thr-wrap">
+        <input id="minfracRange" type="range" min="0.01" max="0.30" step="0.01" value="0.05">
+        <span class="thr-val mono" id="minfracVal">.05</span>
+      </div>
+    </div>
+    <div class="grp"><label class="sc">检索</label>
+      <input id="search" type="search" placeholder="model name…" autocomplete="off"></div>
+    <button class="link" id="reload">↻ 刷新</button>
+    <a href="/case" class="link" style="font-family:var(--mono);font-size:12px;color:var(--link);text-decoration:none;padding:4px 2px;letter-spacing:.04em;">Case 对比 →</a>
+  </div>
+</header>
+
+<main id="main"><div class="loading">正在冲洗底片…</div></main>
+<div id="tooltip"></div>
+
+<script>
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const tip = $('#tooltip');
+let STATE = null, ACTIVE_TAB = 'fam', METRIC = 'cos', HOVER = null;
+let THR_TIMER = null;
+let METHOD = 'cosine';
+let FINGERPRINTS = {};                      // task -> {method, metric, threshold, min_frac} (server default)
+let PRESETS = {};                           // task -> {cosine:{threshold}, attractor:{threshold}, chi2:{alpha}}
+let KIND = 'numbers';                       // 'numbers' (random_number) | 'categorical' (word_list …)
+const NB = d => d.nbins || d.hist_bins;     // bin count, whichever schema
+const VALID_TABS = ['fam','dist','grid','tbl'];
+
+/* per-scale slider config: cosine/attractor drive `threshold`, chi² drives `alpha` */
+const SLIDER_CFG = {
+  cosine:    { min:0.40,  max:0.995, step:0.005, val:0.90, label:'同族阈值 cos≥',
+               fmt:v=>v.toFixed(3).slice(1) },
+  attractor: { min:0.0,   max:1.0,   step:0.05,  val:0.50, label:'吸引子重叠 Jaccard≥',
+               fmt:v=>v.toFixed(2) },
+  chi2:      { min:0.005, max:0.20,  step:0.005, val:0.05, label:'显著性 α (≥ 判同分布)',
+               fmt:v=>v.toFixed(3) },
+  embedding: { min:0.30,  max:0.95,  step:0.01,  val:0.55, label:'语义相似 cos≥',
+               fmt:v=>v.toFixed(2) },
+};
+function sliderCfg(){ return SLIDER_CFG[METHOD]||SLIDER_CFG.cosine; }
+/* short human label for the active family rule, using the payload's own params */
+function famRule(d){
+  if(d.method==='chi2') return `同分布检验 p≥${(d.alpha??0.05)} · FDR`;
+  if(d.method==='attractor') return `吸引子重叠 Jaccard≥${(d.threshold??0).toFixed(2)} · 占比≥${(d.min_frac??0.05)}`;
+  if(d.kind==='embedding') return `语义 cos≥${(d.threshold??0).toFixed(2)}`;
+  return `cos≥${(d.threshold??0).toFixed(3)}`;
+}
+/* reconfigure the threshold slider + labels when the scale changes.
+   keepVal=true preserves the current slider value (e.g. restored from URL). */
+function applyMethodUI(keepVal){
+  const c=sliderCfg(), r=$('#thrRange');
+  const cur=keepVal?parseFloat(r.value):c.val;
+  r.min=c.min; r.max=c.max; r.step=c.step;
+  r.value=Math.min(c.max,Math.max(c.min,isNaN(cur)?c.val:cur));
+  $('#thrLabel').textContent=c.label;
+  $('#thrVal').textContent=c.fmt(parseFloat(r.value));
+  $('#minfracGrp').style.display = METHOD==='attractor' ? '' : 'none';
+}
+
+/* ---------- shareable URL state (task / tab / thr) ---------- */
+function writeURL(){
+  const p = new URLSearchParams();
+  const task=$('#taskSel')?.value; if(task) p.set('task',task);
+  p.set('tab', ACTIVE_TAB);
+  p.set('method', METHOD);
+  p.set('metric', METRIC);
+  const thr=parseFloat($('#thrRange')?.value); if(!isNaN(thr)) p.set('thr', thr.toFixed(3));
+  if(METHOD==='attractor'){ const mf=parseFloat($('#minfracRange')?.value); if(!isNaN(mf)) p.set('mf', mf.toFixed(2)); }
+  const url = location.pathname + '?' + p.toString();
+  history.replaceState(null, '', url);
+}
+function readURL(){
+  const p = new URLSearchParams(location.search);
+  return { task:p.get('task'), tab:p.get('tab'), thr:parseFloat(p.get('thr')),
+           method:p.get('method'), metric:p.get('metric'), mf:parseFloat(p.get('mf')) };
+}
+
+/* muted editorial family palette (reads on cream) */
+const PALETTE = ['#9b2f28','#2f6b6b','#c08a2d','#3f5d86','#6b7a3a','#7d4a80',
+                 '#b5623a','#417a5a','#8a5a3c','#3b4d8c','#5a6b3f','#a24b3a'];
+const SINGLE = '#a89f8c';
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII',
+               'XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+
+/* sequential ramps for a light/paper theme (low = pale, high = dark ink) */
+function ramp(stops){ return t=>{
+  t = Math.max(0,Math.min(1,t));
+  const x=t*(stops.length-1), i=Math.floor(x), f=x-i;
+  const a=stops[i], b=stops[Math.min(i+1,stops.length-1)];
+  const c=a.map((v,k)=>Math.round(v+(b[k]-v)*f));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}; }
+const heatRamp = ramp([[244,239,228],[232,197,132],[205,124,73],[150,54,40],[46,30,24]]); // similarity
+const distRamp = ramp([[247,243,234],[221,205,170],[188,150,96],[120,86,52],[52,40,28]]); // per-row density
+
+function famSize(d,fid){ const f=d.families.find(x=>x.id===fid); return f?f.size:1; }
+function famColor(d,name){ const fid=d.family_of[name]; return famSize(d,fid)>1?PALETTE[fid%PALETTE.length]:SINGLE; }
+function famLabel(d,name){ const fid=d.family_of[name]; return famSize(d,fid)>1?ROMAN[fid]||('#'+(fid+1)):'—'; }
+
+/* ---------- embedding overview (语义指纹, kind==='embedding') ---------- */
+function renderEmbedding(d){
+  const multi=d.families.filter(f=>f.size>1);
+  const ss=d.sim_stats||{};
+  $('#dek').innerHTML = `${d.n_models} 个模型 · <b>${multi.length}</b> 个多成员家族 · `+
+    `task=<b>${d.task}</b> · <b>${d.emb_model}</b> 语义指纹`;
+  $('#main').innerHTML=`
+    <div class="panel" data-panel="fam" style="display:block">
+      <div class="section">
+        <div class="lead"><span class="fig-no">Fig. 1</span><h2>模型家族 (embedding)</h2></div>
+        <p class="cap">每条思考/正文经 ${d.emb_model} 编码为 4096 维向量; 按题配对去内容后取模型均值为指纹;
+          ${famRule(d)} 归为一族。相似度分布 p50=${ss.p50} · p90=${ss.p90} · max=${ss.max}。</p>
+        <div class="families" id="fams"></div>
+        <div class="singletons" id="singles"></div>
+      </div>
+      <div class="section">
+        <div class="fig"><h3>Fig. 2 — 语义相似度矩阵 (按聚类重排)</h3>
+          <p class="note">深块 = 语义指纹相近。悬停看数值。</p>
+          <div class="canvas-wrap" id="heat"></div>
+          <div class="cbar"><span id="cbarLo">-1</span><span class="bar" id="cbar"></span><span>1 相似</span></div>
+        </div>
+        <div class="fig" style="margin-top:34px"><h3>Fig. 3 — 每模型最近邻 top-5</h3>
+          <p class="note">彩色=同族, 灰=跨族; 条长=语义 cosine。</p>
+          <div id="nbrs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 22px"></div>
+        </div>
+      </div>
+    </div>`;
+  renderFamilies(d);
+  renderHeatmap(d); paintCbar('#cbar',heatRamp);
+  renderNeighbors(d);
+}
+
+/* Fig. 3b — 每模型最近邻 top-5 (d.cosine 已按 d.order 重排) */
+function renderNeighbors(d){
+  const el=document.getElementById('nbrs'); if(!el) return;
+  const K=Math.min(5, d.order.length-1);
+  el.innerHTML=d.order.map((m,i)=>{
+    const sims=d.order.map((o,j)=>({o,v:d.cosine[i][j]})).filter(x=>x.o!==m)
+                 .sort((a,b)=>b.v-a.v).slice(0,K);
+    const rows=sims.map(({o,v})=>{
+      const same=d.family_of[o]===d.family_of[m] && famSize(d,d.family_of[m])>1;
+      const col=same?famColor(d,m):'#c9cdd4';
+      return `<div style="display:flex;align-items:center;gap:6px;margin:2px 0">
+        <div style="flex:0 0 110px;font-size:11px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${o}">${o}</div>
+        <div style="flex:1;background:var(--wash,#f2f0ea);border-radius:2px;height:12px;position:relative">
+          <div style="width:${(v*100).toFixed(1)}%;background:${col};height:100%;border-radius:2px"></div>
+        </div>
+        <div style="flex:0 0 34px;font-size:10.5px;font-family:var(--mono)">${v.toFixed(2)}</div>
+      </div>`;}).join('');
+    return `<div><div style="font-size:12.5px;font-weight:700;margin-bottom:3px">
+      <span class="fam-sq" style="background:${famColor(d,m)}"></span>${m}</div>${rows}</div>`;
+  }).join('');
+}
+
+function showTip(html,x,y){ tip.innerHTML=html; tip.style.display='block';
+  const w=tip.offsetWidth, vw=innerWidth;
+  tip.style.left=Math.min(x+15,vw-w-10)+'px'; tip.style.top=(y+16)+'px'; }
+function hideTip(){ tip.style.display='none'; }
+
+/* ---------- cross-view highlight ---------- */
+function setHover(name){
+  if(HOVER===name) return; HOVER=name;
+  const main=$('#main'); main.classList.toggle('dimmed', !!name);
+  $$('[data-model]').forEach(el=> el.classList.toggle('hl', el.dataset.model===name));
+  drawHeatOverlay(); drawDistOverlay();
+  syncTip(name);
+}
+function clearHover(){ if(!HOVER) return; HOVER=null;
+  $('#main').classList.remove('dimmed');
+  $$('[data-model].hl').forEach(el=>el.classList.remove('hl'));
+  drawHeatOverlay(); drawDistOverlay(); hideTip(); }
+function syncTip(name){ if(!name) return; const d=STATE,m=d.models[name];
+  const stat = KIND==='categorical'
+    ? `n=${m.n} vocab=${m.vocab} ttr=${m.ttr}<br>熵 ${m.entropy} · cover ${m.coverage}`
+    : `n=${m.n} unique=${m.unique} μ=${m.mean} σ=${m.std}<br>众数 ${m.mode}×${m.mode_freq}`;
+  showTipAt(`<b>${name}</b><br>家族 ${famLabel(d,name)}<br>${stat}`); }
+let LAST_XY=[0,0];
+addEventListener('mousemove',e=>{ LAST_XY=[e.clientX,e.clientY]; });
+function showTipAt(html){ showTip(html,LAST_XY[0],LAST_XY[1]); }
+
+/* ---------- data load ---------- */
+async function loadTasks(){
+  const r=await fetch('/api/tasks'); const j=await r.json();
+  FINGERPRINTS = j.fingerprints || {};
+  PRESETS = j.presets || {};
+  const sel=$('#taskSel'); sel.innerHTML='';
+  (j.tasks||[]).forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; sel.appendChild(o); });
+  return (j.tasks||[]).length;
+}
+function emptyState(msg){
+  $('#main').innerHTML=`<div class="empty"><div class="big">${msg}</div>`+
+    `先采集一些样本再回来:<br><br><code>python -m ai_fingerprint run --samples 300</code>`+
+    `<br><br>跑完点右上角「刷新」。</div>`;
+}
+async function load(){
+  const task=$('#taskSel').value;
+  if(!task){ emptyState('还没有任何 task 的数据'); return; }
+  const sv=parseFloat($('#thrRange').value);
+  $('#main').innerHTML='<div class="loading">正在冲洗底片…</div>';
+  if(METHOD==='embedding'){
+    const q=new URLSearchParams({task, threshold:(isNaN(sv)?0.55:sv).toFixed(3)});
+    const r=await fetch('/api/embedding?'+q.toString());
+    if(!r.ok){ emptyState(`task「${task}」还没有 embedding 指纹<br><br><code>python scripts/compute_embeddings.py && python scripts/embedding_fingerprint.py</code>`); return; }
+    STATE=await r.json(); HOVER=null; render(STATE); return;
+  }
+  const q=new URLSearchParams({task, method:METHOD});
+  if(METHOD==='chi2'){ q.set('alpha', (isNaN(sv)?0.05:sv).toFixed(3)); }
+  else { q.set('threshold', (isNaN(sv)?0.90:sv).toFixed(3)); }
+  if(METHOD==='attractor'){ q.set('min_frac', parseFloat($('#minfracRange').value||0.05).toFixed(2)); }
+  const r=await fetch('/api/overview?'+q.toString());
+  if(!r.ok){ emptyState(`task「${task}」还没有数据`); return; }
+  STATE=await r.json(); HOVER=null; render(STATE);
+}
+
+/* ---------- render shell ---------- */
+function render(d){
+  KIND = d.kind || 'numbers';
+  if(KIND==='embedding'){ renderEmbedding(d); return; }
+  const multi=d.families.filter(f=>f.size>1);
+  const few=d.n_models<3;
+  $('#dek').innerHTML = `${d.n_models} 个模型 · <b>${multi.length}</b> 个多成员家族 · task=<b>${d.task}</b>`
+    + (few?' · 模型不足 3 个,暂不聚类':'');
+  const dendroNote = d.method==='chi2'
+    ? '按 JS 距离布局;家族由「同分布检验」的连通分量决定(无阈值线)。'
+    : '越晚合并(越靠上)越不相似;越过虚线才判为同族。';
+  const clusterFigs = few ? '' : `
+    <div class="fig" style="margin-bottom:34px">
+      <h3>Fig. 2 — 家族树状图</h3>
+      <p class="note">${dendroNote}</p>
+      <div class="canvas-wrap" id="dendro"></div>
+    </div>
+    <div class="fig">
+      <h3 class="with-toggle">Fig. 3 — 相似度矩阵
+        <span class="metric-toggle" id="metricTog">
+          <button data-m="cos" class="on">cosine</button><button data-m="js">JS</button><button data-m="attr">吸引子</button>
+        </span>
+      </h3>
+      <p class="note">按聚类重排;对角附近的深块即同族。悬停看数值。</p>
+      <div class="canvas-wrap" id="heat"></div>
+      <div class="cbar"><span id="cbarLo">0</span><span class="bar" id="cbar"></span><span>1 相似</span></div>
+    </div>
+    <div class="fig" style="margin-top:34px">
+      <h3>Fig. 3b — Nearest neighbors per model</h3>
+      <p class="note">Top-5 neighbors by cosine for each model; colored = same family, gray = cross-family; bar length = similarity.</p>
+      <div id="nbrs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 22px"></div>
+    </div>`;
+
+  $('#main').innerHTML=`
+    <div class="tabs" id="tabs">
+      <button data-tab="fam">家族 & 聚类</button>
+      <button data-tab="dist">分布热力图</button>
+      <button data-tab="grid">分布小图</button>
+      <button data-tab="tbl">数据表</button>
+    </div>
+    <div class="panel" data-panel="fam">
+      <div class="section">
+        <div class="lead"><span class="fig-no">Fig. 1</span><h2>模型家族</h2></div>
+        <p class="cap">${famRule(d)} 归为一族。数字条为家族成员分布的叠加轮廓。</p>
+        <div class="families" id="fams"></div>
+        <div class="singletons" id="singles"></div>
+      </div>
+      <div class="section">${clusterFigs}</div>
+    </div>
+    <div class="panel" data-panel="dist">
+      <div class="section">
+        <div class="lead"><span class="fig-no">Fig. 4</span><h2>分布热力图</h2></div>
+        <p class="cap">${KIND==='categorical'
+          ? '模型 × 词表(全局最高频 '+NB(d)+' 词),按聚类排序。每行按自身峰值归一(深=该模型偏爱的词)。竖直深带 = 多模型共同高频词;相邻同色行相似 = 同族。'
+          : '模型 × 数值区间,按聚类排序。每行按自身峰值归一(深=该模型偏爱的数段)。竖直深带 = 多模型共同偏好的数字;相邻同色行相似 = 同族。'}</p>
+        <div class="canvas-wrap" id="distheat"></div>
+        <div class="cbar"><span>0</span><span class="bar" id="cbar2"></span><span>峰值(逐行归一)</span></div>
+      </div>
+    </div>
+    <div class="panel" data-panel="grid">
+      <div class="section">
+        <div class="lead"><span class="fig-no">Fig. 5</span><h2>分布小图</h2></div>
+        <p class="cap">${KIND==='categorical'
+          ? '按家族着色、聚类顺序排列。柱=词表上的频次,峰值柱(▲)= 该模型最高频词。'
+          : '按家族着色、聚类顺序排列。竖线=均值,▲=众数所在。'}</p>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+    <div class="panel" data-panel="tbl">
+      <div class="section">
+        <div class="lead"><span class="fig-no">Fig. 6</span><h2>数据表</h2></div>
+        <p class="cap">点击表头排序。悬停任意行会在其它视图中联动高亮该模型。</p>
+        <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
+      </div>
+    </div>`;
+
+  renderFamilies(d);
+  if(!few){ renderDendro(d); renderHeatmap(d); wireMetricToggle(d); paintCbar('#cbar',heatRamp); renderNeighbors(d); }
+  renderDistHeatmap(d); paintCbar('#cbar2',distRamp);
+  renderGrid(d);
+  renderTable(d);
+  wireTabs();
+  applySearch();
+}
+
+function paintCbar(sel,fn){ const el=$(sel); if(!el) return;
+  const n=40, stops=[]; for(let i=0;i<n;i++) stops.push(`${fn(i/(n-1))} ${i/(n-1)*100}%`);
+  el.style.background=`linear-gradient(90deg,${stops.join(',')})`; }
+
+function wireTabs(){
+  const btns=$$('#tabs button'), panels=$$('.panel');
+  const go=t=>{ ACTIVE_TAB=t; btns.forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+    panels.forEach(p=>p.classList.toggle('active',p.dataset.panel===t)); writeURL(); };
+  btns.forEach(b=>b.onclick=()=>go(b.dataset.tab));
+  go(btns.some(b=>b.dataset.tab===ACTIVE_TAB)?ACTIVE_TAB:'fam');
+}
+function wireMetricToggle(d){
+  const tog=$('#metricTog'); if(!tog) return;
+  // All three display metrics are selectable. The task's family-AUC-best metric
+  // is pre-selected (Task.fingerprint.metric on the server); the user can flip.
+  tog.querySelectorAll('button').forEach(b=>{
+    b.style.display='';
+    b.classList.toggle('on', b.dataset.m===METRIC);
+    b.onclick=()=>{
+      METRIC=b.dataset.m;
+      tog.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.m===METRIC));
+      renderHeatmap(d); writeURL();
+    };
+  });
+}
+
+/* ---------- families ---------- */
+function famBand(d, members){
+  const bins=NB(d), agg=new Array(bins).fill(0);
+  members.forEach(m=>{ const h=d.models[m].hist; for(let i=0;i<bins;i++) agg[i]+=h[i]; });
+  const mx=Math.max(...agg,1), w=210,h=26,dpr=devicePixelRatio||1;
+  const cv=document.createElement('canvas'); cv.width=w*dpr; cv.height=h*dpr;
+  cv.style.width=w+'px'; cv.style.height=h+'px';
+  const g=cv.getContext('2d'); g.scale(dpr,dpr);
+  const bw=w/bins;
+  for(let i=0;i<bins;i++){ g.fillStyle=distRamp(agg[i]/mx); g.fillRect(i*bw,0,Math.max(1,bw+.4),h); }
+  return cv;
+}
+function renderFamilies(d){
+  const wrap=$('#fams'); wrap.innerHTML='';
+  const multi=d.families.filter(f=>f.size>1);
+  multi.forEach(f=>{
+    const col=PALETTE[f.id%PALETTE.length];
+    const card=document.createElement('div'); card.className='fam-card'; card.style.setProperty('--fam',col);
+    const head=`<div class="fam-title"><span class="rn">FAMILY ${ROMAN[f.id]||('#'+(f.id+1))}</span></div>`+
+      `<div class="fam-sub">${f.size} members · ${famRule(d)}</div>`;
+    const mem=f.members.map(m=>`<div class="member" data-model="${m}"><span>${m}</span></div>`).join('');
+    card.innerHTML=head+mem+(d.models?`<div class="fam-band"></div>`:'');
+    if(d.models) card.querySelector('.fam-band').appendChild(famBand(d,f.members));
+    wrap.appendChild(card);
+  });
+  if(!multi.length) wrap.innerHTML=`<div class="fam-card" style="--fam:${SINGLE}">`+
+    `<div class="fam-sub">当前阈值下没有多成员家族,试着调低同族阈值。</div></div>`;
+  const singles=d.families.filter(f=>f.size===1).map(f=>f.members[0]);
+  $('#singles').innerHTML = singles.length ?
+    `<span class="lbl">独立个体 no near-family</span>`+
+    singles.map(m=>`<span class="chip" data-model="${m}">${m}</span>`).join('') : '';
+  wireModelHover(wrap); wireModelHover($('#singles'));
+}
+
+function wireModelHover(root){
+  if(!root) return;
+  root.querySelectorAll('[data-model]').forEach(el=>{
+    el.addEventListener('mouseenter',()=>setHover(el.dataset.model));
+    el.addEventListener('mouseleave',clearHover);
+  });
+}
+
+/* ---------- dendrogram ---------- */
+function renderDendro(d){
+  const el=$('#dendro'); el.innerHTML='';
+  const dn=d.dendro, n=d.order.length;
+  if(!dn||!dn.icoord.length){ el.innerHTML='<p class="note">模型太少,无树状图</p>'; return; }
+  const cut=1-d.threshold, maxX=10*n;
+  const hasCut = d.method!=='chi2';   // chi² families = connected components, not a tree height
+  let maxD=0; dn.dcoord.forEach(a=>a.forEach(v=>{ if(v>maxD)maxD=v; })); maxD=maxD||1;
+  const leafSp=Math.max(20,Math.min(34,620/n));
+  const padL=12,padR=12,plotH=180,topPad=10,labelH=140, plotW=maxX/10*leafSp;
+  const W=padL+plotW+padR, H=topPad+plotH+labelH;
+  const X=ic=>padL+(ic/maxX)*plotW, Y=dc=>topPad+plotH*(1-dc/maxD);
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('width',W); svg.setAttribute('height',H); svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  // y axis ticks (distance)
+  [0,0.5,1].forEach(fr=>{ const y=topPad+plotH*(1-fr);
+    const ln=document.createElementNS(NS,'line');
+    ln.setAttribute('x1',padL); ln.setAttribute('x2',padL+plotW);
+    ln.setAttribute('y1',y); ln.setAttribute('y2',y);
+    ln.setAttribute('stroke','#ddd4c1'); ln.setAttribute('stroke-width','1'); svg.appendChild(ln);
+  });
+  // threshold guide (only where a tree-height cut defines families)
+  if(hasCut){
+    const gl=document.createElementNS(NS,'line');
+    gl.setAttribute('x1',padL); gl.setAttribute('x2',padL+plotW);
+    gl.setAttribute('y1',Y(cut)); gl.setAttribute('y2',Y(cut));
+    gl.setAttribute('stroke','#a5372b'); gl.setAttribute('stroke-dasharray','5 4'); gl.setAttribute('stroke-width','1.2');
+    svg.appendChild(gl);
+    const glt=document.createElementNS(NS,'text');
+    glt.setAttribute('x',padL+plotW); glt.setAttribute('y',Y(cut)-4); glt.setAttribute('text-anchor','end');
+    glt.setAttribute('font-size','10'); glt.setAttribute('font-family','ui-monospace,monospace');
+    glt.setAttribute('fill','#a5372b');
+    glt.textContent=`${d.method==='attractor'?'Jaccard':'cos'} ${d.threshold.toFixed(2)}`; svg.appendChild(glt);
+  }
+  dn.icoord.forEach((ic,k)=>{
+    const dc=dn.dcoord[k], joinH=Math.max(...dc);
+    const col=!hasCut?'#241f18':(joinH<=cut?'#241f18':'#b3ab98');
+    const pl=document.createElementNS(NS,'polyline');
+    pl.setAttribute('points',ic.map((x,i)=>`${X(x).toFixed(1)},${Y(dc[i]).toFixed(1)}`).join(' '));
+    pl.setAttribute('fill','none'); pl.setAttribute('stroke',col);
+    pl.setAttribute('stroke-width',(!hasCut||joinH<=cut)?'1.8':'1'); svg.appendChild(pl);
+  });
+  dn.ivl.forEach((lbl,i)=>{
+    const x=padL+((10*i+5)/maxX)*plotW;
+    const t=document.createElementNS(NS,'text');
+    t.setAttribute('x',x); t.setAttribute('y',topPad+plotH+7);
+    t.setAttribute('transform',`rotate(-60 ${x} ${topPad+plotH+7})`);
+    t.setAttribute('text-anchor','end'); t.setAttribute('font-size','10.5');
+    t.setAttribute('font-family','ui-monospace,monospace');
+    t.setAttribute('fill',famColor(d,lbl)); t.textContent=lbl;
+    t.style.cursor='default'; t.dataset.model=lbl;
+    t.addEventListener('mouseenter',()=>setHover(lbl));
+    t.addEventListener('mouseleave',clearHover);
+    svg.appendChild(t);
+  });
+  el.appendChild(svg);
+}
+
+/* ---------- similarity heatmap ---------- */
+let HEAT={};
+function renderHeatmap(d){
+  const el=$('#heat'); el.innerHTML='';
+  const order=d.order, n=order.length;
+  const val=(i,j)=> METRIC==='cos' ? d.cosine[i][j]
+                  : METRIC==='attr' ? (d.attractor?d.attractor[i][j]:1)
+                  : 1-d.js[i][j]; // all: high=similar
+  const cs=Math.max(15,Math.min(38,Math.floor(720/n)));
+  const labelL=150,labelT=150,pad=8;
+  const W=labelL+n*cs+pad, Hh=labelT+n*cs+pad, dpr=devicePixelRatio||1;
+  const cv=document.createElement('canvas');
+  cv.width=W*dpr; cv.height=Hh*dpr; cv.style.width=W+'px'; cv.style.height=Hh+'px';
+  const g=cv.getContext('2d'); g.scale(dpr,dpr); g.font='10px ui-monospace,monospace'; g.textBaseline='middle';
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const v=val(i,j); g.fillStyle=heatRamp(v);
+    g.fillRect(labelL+j*cs,labelT+i*cs,cs-1,cs-1);
+    if(n<=26&&cs>=15){ g.fillStyle=v<0.55?'#5c5547':'#f4efe4'; g.textAlign='center';
+      g.fillText(v>=0.995?'1':v.toFixed(2).slice(1),labelL+j*cs+cs/2,labelT+i*cs+cs/2); }
+  }
+  g.textAlign='right'; g.textBaseline='middle';
+  order.forEach((m,i)=>{ g.fillStyle=famColor(d,m); g.fillRect(labelL-6,labelT+i*cs+2,4,cs-5);
+    g.fillStyle='#241f18'; g.fillText(m,labelL-10,labelT+i*cs+cs/2); });
+  order.forEach((m,j)=>{ g.save(); g.translate(labelL+j*cs+cs/2,labelT-8); g.rotate(-Math.PI/3);
+    g.textAlign='left'; g.fillStyle=famColor(d,m); g.fillText(m,0,0); g.restore(); });
+  const wrap=document.createElement('div'); wrap.className='canvas-wrap'; wrap.style.position='relative';
+  wrap.appendChild(cv); el.appendChild(wrap);
+  HEAT={cv,wrap,order,n,cs,labelL,labelT,val};
+  cv.addEventListener('mousemove',ev=>{
+    const rc=cv.getBoundingClientRect();
+    const j=Math.floor((ev.clientX-rc.left-labelL)/cs), i=Math.floor((ev.clientY-rc.top-labelT)/cs);
+    if(i>=0&&i<n&&j>=0&&j<n){
+      const label=METRIC==='cos'?'cos':METRIC==='attr'?'Jaccard':'1−JS';
+      showTip(`${order[i]}<br>× ${order[j]}<br><b>${label} = ${val(i,j).toFixed(3)}</b>`,ev.clientX,ev.clientY);
+    } else hideTip();
+  });
+  cv.addEventListener('mouseleave',hideTip);
+  drawHeatOverlay();
+}
+function drawHeatOverlay(){
+  if(!HEAT.wrap) return;
+  HEAT.wrap.querySelectorAll('.hl-box').forEach(e=>e.remove());
+  if(!HOVER) return;
+  const i=HEAT.order.indexOf(HOVER); if(i<0) return;
+  const {labelL,labelT,cs,n}=HEAT;
+  const row=document.createElement('div'); row.className='hl-box';
+  row.style.left=labelL+'px'; row.style.top=(labelT+i*cs)+'px';
+  row.style.width=(n*cs)+'px'; row.style.height=cs+'px'; HEAT.wrap.appendChild(row);
+  const colB=document.createElement('div'); colB.className='hl-box';
+  colB.style.left=(labelL+i*cs)+'px'; colB.style.top=labelT+'px';
+  colB.style.width=cs+'px'; colB.style.height=(n*cs)+'px'; HEAT.wrap.appendChild(colB);
+}
+
+/* ---------- distribution heatmap ---------- */
+let DIST={};
+function renderDistHeatmap(d){
+  const el=$('#distheat'); el.innerHTML='';
+  const cat=KIND==='categorical';
+  const order=d.order,n=order.length,bins=NB(d);
+  const lo=cat?0:d.range[0], hi=cat?0:d.range[1];
+  const labelL=150,pad=8,axisH=cat?64:26;
+  const rowH=Math.max(17,Math.min(46,Math.floor(820/Math.max(n,1))));
+  const cw=Math.max(6,Math.min(30,Math.floor(1000/bins)));
+  const W=labelL+bins*cw+pad, H=axisH+n*rowH+pad, dpr=devicePixelRatio||1;
+  const cv=document.createElement('canvas');
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
+  const g=cv.getContext('2d'); g.scale(dpr,dpr); g.font='10px ui-monospace,monospace';
+  order.forEach((m,i)=>{ const h=d.models[m].hist,mx=Math.max(...h,1);
+    for(let j=0;j<bins;j++){ g.fillStyle=distRamp(h[j]/mx);
+      g.fillRect(labelL+j*cw,axisH+i*rowH,Math.max(1,cw-.4),rowH-1); } });
+  g.textAlign='right'; g.textBaseline='middle';
+  order.forEach((m,i)=>{ g.fillStyle=famColor(d,m); g.fillRect(labelL-6,axisH+i*rowH+2,4,rowH-4);
+    g.fillStyle='#241f18'; g.fillText(m,labelL-10,axisH+i*rowH+rowH/2); });
+  g.fillStyle='#8c8471';
+  if(cat){                                   // sparse rotated vocab labels
+    const step=Math.max(1,Math.ceil(bins/16));
+    for(let j=0;j<bins;j+=step){ const lbl=(d.labels&&d.labels[j])||('#'+j);
+      g.save(); g.translate(labelL+j*cw+cw/2,axisH-6); g.rotate(-Math.PI/4);
+      g.textAlign='left'; g.textBaseline='middle'; g.fillText(lbl,0,0); g.restore(); }
+  } else {
+    g.textBaseline='alphabetic';
+    g.textAlign='left';  g.fillText(lo,labelL,axisH-9);
+    g.textAlign='center';g.fillText(Math.round((lo+hi)/2),labelL+bins*cw/2,axisH-9);
+    g.textAlign='right'; g.fillText(hi,labelL+bins*cw,axisH-9);
+  }
+  const wrap=document.createElement('div'); wrap.className='canvas-wrap'; wrap.style.position='relative';
+  wrap.appendChild(cv); el.appendChild(wrap);
+  DIST={cv,wrap,order,n,rowH,axisH,labelL,binsW:bins*cw};
+  cv.addEventListener('mousemove',ev=>{
+    const rc=cv.getBoundingClientRect();
+    const j=Math.floor((ev.clientX-rc.left-labelL)/cw), i=Math.floor((ev.clientY-rc.top-axisH)/rowH);
+    if(i>=0&&i<n&&j>=0&&j<bins){
+      let head;
+      if(cat){ const lbl=(d.labels&&d.labels[j])||('#'+j); head=`词 ${lbl}`; }
+      else { const step=(hi-lo+1)/bins,a=Math.round(lo+j*step),b=Math.round(lo+(j+1)*step-1); head=`数值 ${a}–${b}`; }
+      showTip(`${order[i]}<br>${head}<br><b>${d.models[order[i]].hist[j]} 次</b>`,ev.clientX,ev.clientY);
+    } else hideTip();
+  });
+  cv.addEventListener('mouseleave',hideTip);
+  drawDistOverlay();
+}
+function drawDistOverlay(){
+  if(!DIST.wrap) return;
+  DIST.wrap.querySelectorAll('.hl-box').forEach(e=>e.remove());
+  if(!HOVER) return;
+  const i=DIST.order.indexOf(HOVER); if(i<0) return;
+  const row=document.createElement('div'); row.className='hl-box';
+  row.style.left=DIST.labelL+'px'; row.style.top=(DIST.axisH+i*DIST.rowH)+'px';
+  row.style.width=DIST.binsW+'px'; row.style.height=DIST.rowH+'px'; DIST.wrap.appendChild(row);
+}
+
+/* ---------- small multiples ---------- */
+function renderGrid(d){
+  const el=$('#grid'); el.innerHTML='';
+  const cat=KIND==='categorical';
+  const lo=cat?0:d.range[0], hi=cat?0:d.range[1];
+  d.order.forEach(m=>{
+    const md=d.models[m], col=famColor(d,m);
+    const card=document.createElement('div'); card.className='mm'; card.style.setProperty('--fam',col);
+    card.dataset.model=m;
+    const meta = cat
+      ? `n=${md.n} · vocab=${md.vocab} · ttr=${md.ttr} · H=${md.entropy} · cover=${md.coverage}`
+      : `n=${md.n} · uniq=${md.unique} · μ=${md.mean} · σ=${md.std} · mode ${md.mode}×${md.mode_freq}`;
+    card.innerHTML=`<div class="name">${m}<span class="fam">${famLabel(d,m)}</span></div>`+
+      `<div class="meta">${meta}</div>`;
+    const w=286,h=88,dpr=devicePixelRatio||1;
+    const cv=document.createElement('canvas'); cv.width=w*dpr; cv.height=h*dpr;
+    cv.style.width=w+'px'; cv.style.height=h+'px';
+    const g=cv.getContext('2d'); g.scale(dpr,dpr);
+    const hist=md.hist,bins=hist.length,mx=Math.max(...hist,1),bw=w/bins,base=h-14;
+    if(cat){
+      // categorical: bars over the shared vocabulary, peak (top word) marked
+      let peak=0; hist.forEach((v,i)=>{ if(v>hist[peak]) peak=i; });
+      hist.forEach((v,i)=>{ const bh=(v/mx)*(base-4);
+        g.fillStyle = i===peak ? col : col+'55';
+        g.fillRect(i*bw, base-bh, Math.max(1,bw-.4), bh); });
+      g.strokeStyle='#ddd4c1'; g.lineWidth=1; g.beginPath(); g.moveTo(0,base+.5); g.lineTo(w,base+.5); g.stroke();
+      const px=peak*bw+bw/2;
+      g.fillStyle=col; g.beginPath(); g.moveTo(px,base+3); g.lineTo(px-4,base+11);
+      g.lineTo(px+4,base+11); g.closePath(); g.fill();
+    } else {
+      // filled area
+      g.fillStyle=col+'2e'; g.strokeStyle=col; g.lineWidth=1.2; g.beginPath(); g.moveTo(0,base);
+      hist.forEach((v,i)=>{ const x=i*bw+bw/2, y=base-(v/mx)*(base-4); g.lineTo(x,y); });
+      g.lineTo(w,base); g.closePath(); g.fill();
+      g.beginPath(); hist.forEach((v,i)=>{ const x=i*bw+bw/2,y=base-(v/mx)*(base-4);
+        i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke();
+      // baseline
+      g.strokeStyle='#ddd4c1'; g.lineWidth=1; g.beginPath(); g.moveTo(0,base+.5); g.lineTo(w,base+.5); g.stroke();
+      // mean line
+      const mx0=(md.mean-lo)/(hi-lo)*w;
+      g.strokeStyle='#241f18'; g.setLineDash([3,3]); g.lineWidth=1; g.beginPath();
+      g.moveTo(mx0,2); g.lineTo(mx0,base); g.stroke(); g.setLineDash([]);
+      // mode marker
+      const modeX=(md.mode-lo)/(hi-lo)*w;
+      g.fillStyle=col; g.beginPath(); g.moveTo(modeX,base+3); g.lineTo(modeX-4,base+11);
+      g.lineTo(modeX+4,base+11); g.closePath(); g.fill();
+    }
+    card.appendChild(cv); el.appendChild(card);
+  });
+  wireModelHover(el);
+}
+
+/* ---------- table ---------- */
+let SORT={key:null,asc:true};
+const COLS_NUM=[
+  {k:'name',t:'model',s:1},{k:'family',t:'fam',s:1},
+  {k:'n',t:'n',s:1},{k:'unique',t:'uniq',s:1},{k:'mean',t:'μ',s:1},{k:'std',t:'σ',s:1},
+  {k:'mode',t:'mode',s:1},{k:'mode_freq',t:'freq',s:1},
+  {k:'mean_latency',t:'lat s',s:1},{k:'top',t:'top5 (val×n)',s:0},
+];
+const COLS_CAT=[
+  {k:'name',t:'model',s:1},{k:'family',t:'fam',s:1},
+  {k:'n',t:'n',s:1},{k:'vocab',t:'vocab',s:1},{k:'ttr',t:'ttr',s:1},
+  {k:'entropy',t:'熵',s:1},{k:'coverage',t:'cover',s:1},
+  {k:'mean_latency',t:'lat s',s:1},{k:'top',t:'top words (w×n)',s:0},
+];
+function tableCols(){ return KIND==='categorical'?COLS_CAT:COLS_NUM; }
+function cellVal(d,m,k){ const md=d.models[m];
+  if(k==='name') return m;
+  if(k==='family') return famSize(d,d.family_of[m])>1?d.family_of[m]:999;
+  if(k==='top') return 0;
+  const v=md[k]; return v==null?-1:v;
+}
+function cellHtml(d,m,c){ const md=d.models[m];
+  if(c.k==='name') return `<span class="fam-sq" style="background:${famColor(d,m)}"></span>${m}`;
+  if(c.k==='family') return famLabel(d,m);
+  if(c.k==='mean_latency') return md.mean_latency==null?'—':md.mean_latency;
+  if(c.k==='top') return (md.top||[]).map(x=>`${x[0]}×${x[1]}`).join(', ');
+  const v=md[c.k]; return v==null?'—':v;
+}
+function renderTable(d){
+  const tbl=$('#tbl'); tbl.innerHTML=''; const COLS=tableCols();
+  if(SORT.key && !COLS.some(c=>c.k===SORT.key)) SORT.key=null;
+  let rows=d.order.slice();
+  if(SORT.key){ const dir=SORT.asc?1:-1;
+    rows.sort((a,b)=>{ const va=cellVal(d,a,SORT.key),vb=cellVal(d,b,SORT.key);
+      return va<vb?-dir:va>vb?dir:0; }); }
+  const thead=document.createElement('thead'), htr=document.createElement('tr');
+  COLS.forEach(c=>{ const th=document.createElement('th'); th.textContent=c.t;
+    if(!c.s) th.className='nosort';
+    else{ if(SORT.key===c.k) th.className='sorted'+(SORT.asc?' asc':'');
+      th.onclick=()=>{ if(SORT.key===c.k)SORT.asc=!SORT.asc; else{SORT.key=c.k;SORT.asc=true;} renderTable(d); }; }
+    htr.appendChild(th); });
+  thead.appendChild(htr); tbl.appendChild(thead);
+  const tb=document.createElement('tbody');
+  rows.forEach(m=>{ const tr=document.createElement('tr'); tr.dataset.model=m;
+    tr.innerHTML=COLS.map(c=>{ const cls=c.k==='top'?' class="top"':'';
+      return `<td${cls}>${cellHtml(d,m,c)}</td>`; }).join('');
+    tb.appendChild(tr); });
+  tbl.appendChild(tb);
+  wireModelHover(tb);
+  applySearch();
+}
+
+/* ---------- search filter ---------- */
+function applySearch(){
+  const q=($('#search')?.value||'').trim().toLowerCase();
+  $$('[data-model]').forEach(el=>{
+    const hit = !q || el.dataset.model.toLowerCase().includes(q);
+    // only hide grid cards / table rows / chips; keep matrices intact
+    if(el.classList.contains('mm')||el.tagName==='TR'||el.classList.contains('chip')||el.classList.contains('member'))
+      el.style.display = hit ? '' : 'none';
+  });
+}
+
+/* ---------- wiring ---------- */
+$('#reload').onclick=load;
+/* apply the task's server default fingerprint (method/metric/threshold/min_frac).
+   Called on every task switch so params reset to that task's recommended default. */
+function applyTaskFingerprint(task){
+  const fp = FINGERPRINTS[task] || {method:'cosine',metric:'cos',threshold:0.90,min_frac:0.05};
+  METHOD = fp.method || 'cosine';
+  $('#methodSel').value = SLIDER_CFG[METHOD] ? METHOD : 'cosine';
+  METRIC = fp.metric || 'cos';
+  applyMethodUI(false);                       // threshold slider → method's default range
+  if(fp.threshold!=null){                     // then pin to the task's declared threshold
+    const c=sliderCfg(), v=Math.min(c.max,Math.max(c.min,fp.threshold));
+    $('#thrRange').value=v; $('#thrVal').textContent=c.fmt(parseFloat(v));
+  }
+  const mf = (fp.min_frac!=null)?fp.min_frac:0.05;
+  $('#minfracRange').value=mf; $('#minfracVal').textContent=(+mf).toFixed(2);
+}
+/* fill the threshold/alpha slider with the vendor-ARI-tuned preset for the
+   chosen method (Task.fingerprint_presets on the server). Call after applyMethodUI. */
+function applyMethodPreset(task, method){
+  const p = (PRESETS[task]||{})[method] || {};
+  const val = (method==='chi2') ? p.alpha : p.threshold;
+  if(val!=null){
+    const c=sliderCfg(), v=Math.min(c.max,Math.max(c.min,val));
+    $('#thrRange').value=v; $('#thrVal').textContent=c.fmt(parseFloat(v));
+  }
+}
+$('#taskSel').onchange=()=>{ applyTaskFingerprint($('#taskSel').value); writeURL(); load(); };
+$('#methodSel').onchange=()=>{
+  METHOD=$('#methodSel').value; applyMethodUI(false);
+  applyMethodPreset($('#taskSel').value, METHOD);   // tuned threshold/alpha for this method
+  writeURL(); load();
+};
+$('#search').addEventListener('input',applySearch);
+$('#thrRange').addEventListener('input',()=>{
+  $('#thrVal').textContent=sliderCfg().fmt(parseFloat($('#thrRange').value));
+  writeURL();
+  clearTimeout(THR_TIMER); THR_TIMER=setTimeout(load,220);
+});
+$('#minfracRange').addEventListener('input',()=>{
+  $('#minfracVal').textContent=parseFloat($('#minfracRange').value).toFixed(2);
+  writeURL();
+  clearTimeout(THR_TIMER); THR_TIMER=setTimeout(load,220);
+});
+
+function applyURL(){
+  const u=readURL(), sel=$('#taskSel');
+  if(u.task && [...sel.options].some(o=>o.value===u.task)) sel.value=u.task;
+  if(u.tab && VALID_TABS.includes(u.tab)) ACTIVE_TAB=u.tab;
+  // Start from the task's default fingerprint, then let the URL override the
+  // now-live method / metric / threshold selectors for shareable deep-links.
+  applyTaskFingerprint(sel.value);
+  if(u.method && SLIDER_CFG[u.method]){
+    METHOD=u.method; $('#methodSel').value=METHOD; applyMethodUI(false);
+    applyMethodPreset(sel.value, METHOD);
+  }
+  if(u.metric && ['cos','js','attr'].includes(u.metric)) METRIC=u.metric;
+  if(!isNaN(u.thr)){
+    const c=sliderCfg(), v=Math.min(c.max,Math.max(c.min,u.thr));
+    $('#thrRange').value=v; $('#thrVal').textContent=c.fmt(parseFloat(v));
+  }
+  if(METHOD==='attractor' && !isNaN(u.mf)){
+    const v=Math.min(0.30,Math.max(0.01,u.mf));
+    $('#minfracRange').value=v; $('#minfracVal').textContent=v.toFixed(2);
+  }
+}
+addEventListener('popstate',()=>{ applyURL(); load(); });
+
+(async()=>{ await loadTasks(); applyURL(); await load(); writeURL(); })();
+</script>
+</body>
+</html>

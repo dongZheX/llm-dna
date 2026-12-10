@@ -1,0 +1,23 @@
+# 示例: reasoning_style / swe_reasoning_style —— raw 档 (openai 兼容, 逐字思考直返)
+# 适用: deepseek / qwen / glm / kimi-k2 / doubao 等在网关直接返回 message.reasoning_content
+# 的思考模型。采集器从 reasoning_content 抽逐字轨迹 -> tier "raw"。
+name: example-thinking-openai
+model_id: provider/thinking-model
+task: reasoning_style               # 或 swe_reasoning_style
+endpoint:
+  base_url: https://api.example.com/v1
+  api_key: ""                       # 若用 Authorization 头则留空
+  style: openai
+  source: example
+  headers:
+    Authorization: "Bearer YOUR_KEY_HERE"   # 网关用 Bearer 认证时
+
+overrides:
+  temperature: 1.0
+  max_tokens: 32000                 # 思考+答案不截断
+  reasoning_effort: high            # 拉满思考 (qwen 最高 xhigh; 部分网关忽略此参)
+  request_timeout: 1800
+  max_retries: 5
+  # doubao 系需显式开思考:
+  # extra_body:
+  #   thinking: {type: enabled}

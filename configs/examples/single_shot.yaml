@@ -1,0 +1,20 @@
+# 示例: 通用单发任务 (random_number / word_list / story_style / collapse_profile)
+# 复制到 configs/<model>.yaml 并填入真实 api_key / Authorization (configs/*.yaml 不提交)。
+# 一个 yaml 描述"如何调用一个模型"; 实验参数 (采样数/并发/超时) 来自 task 代码默认值,
+# 可用 CLI --samples / --concurrency 覆盖。
+name: example-model                 # jsonl 文件名 + 叙事单元
+model_id: provider/model-id         # 实际打到 API 的模型名
+endpoint:
+  base_url: https://api.example.com/v1
+  api_key: "YOUR_API_KEY_HERE"      # openai/gemini 方言用 Bearer; anthropic 用 x-api-key
+  style: openai                     # openai | anthropic | gemini | gemini_native
+  source: example                   # 来源标签 (自定义, 进 jsonl)
+  # proxy: "http://user:pass@host:port"   # 可选: 仅该模型走 HTTP 代理
+
+# 可选: 每模型请求微调 (覆盖 task 默认)
+overrides:
+  temperature: 1.0
+  max_tokens: 32                    # 单发数字任务够用; 思考模型需调大
+  # reasoning: false                # 关思考 (openai 方言)
+  # extra_body:                     # 透传厂商专属字段
+  #   thinking: {type: disabled}

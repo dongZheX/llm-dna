@@ -1,0 +1,22 @@
+# Sensitive local configs (never commit real API keys)
+config.yaml
+mock_config.yaml
+configs/*.yaml
+configs/**/*.yaml
+!configs/examples/*.yaml
+
+# Python environment / caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.pkl
+*.tmp
+
+# Runtime logs & local state
+logs/
+.DS_Store
+
+# Auto-generated figures (keep only README showcase figures)
+figures/*
+!figures/readme/

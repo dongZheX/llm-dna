@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case Comparison · AI 模型指纹</title>
+<style>
+  :root{
+    --paper:#f4efe4; --paper-2:#efe9db; --card:#faf6ec; --ink:#241f18; --ink-2:#5c554700;
+    --muted:#8c8471; --faint:#b3ab98; --rule:#ddd4c1; --rule-2:#cbc1aa;
+    --accent:#a5372b;
+    --accent-soft:#c67d4d;
+    --link:#3f5d86;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Roboto Mono",Menlo,Consolas,monospace;
+    /* marker colors */
+    --c-meta:#e67e22; --c-verify:#27ae60; --c-struct:#2980b9;
+    --c-form:#8e44ad; --c-tone:#e84393; --c-frame:#c0392b; --c-opener:#8d6e63;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; color:var(--ink); background:var(--paper);
+    font-family:var(--serif); font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(0,0,0,.018), transparent 55%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/></svg>");
+  }
+  .mono{ font-family:var(--mono); font-variant-numeric:tabular-nums; }
+  .sc{ font-variant:all-small-caps; letter-spacing:.09em; }
+
+  header.masthead{
+    max-width:1180px; margin:0 auto; padding:34px 34px 0;
+  }
+  .kicker{ font-family:var(--mono); font-size:11px; letter-spacing:.34em; text-transform:uppercase;
+           color:var(--accent); margin-bottom:10px; }
+  .masthead h1{
+    font-family:var(--serif); font-weight:700; font-size:clamp(26px,4vw,42px);
+    line-height:1.08; margin:0 0 8px; letter-spacing:-.01em; font-style:italic;
+  }
+  .masthead h1 .plain{ font-style:normal; }
+  .dek{ color:var(--muted); font-size:15px; max-width:60ch; margin:0 0 14px; }
+  .mast-rule{ border:none; border-top:2px solid var(--ink); margin:0; }
+  .mast-rule.thin{ border-top:1px solid var(--rule-2); margin-top:3px; }
+  .nav-link{ font-family:var(--mono); font-size:12px; color:var(--link); text-decoration:none; letter-spacing:.04em; }
+  .nav-link:hover{ color:var(--accent); text-decoration:underline; }
+
+  /* controls */
+  .controls{ display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px;
+             padding:14px 0 4px; font-family:var(--mono); font-size:12.5px; }
+  .controls .grp{ display:flex; align-items:center; gap:8px; }
+  .controls label.sc{ color:var(--muted); font-size:12px; }
+  select{
+    font-family:var(--mono); font-size:12.5px; color:var(--ink);
+    background:var(--card); border:1px solid var(--rule-2); border-radius:2px;
+    padding:5px 8px; max-width:220px; }
+  select:focus{ outline:none; border-color:var(--accent); }
+
+  main{ max-width:1400px; margin:0 auto; padding:6px 34px 90px; }
+
+  /* side-by-side panels */
+  .compare{ display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px; }
+  @media (max-width:900px){ .compare{ grid-template-columns:1fr; } }
+  .panel-col{ display:flex; flex-direction:column; }
+  .panel-header{ font-family:var(--mono); font-size:13px; font-weight:600; color:var(--accent);
+      padding:8px 0 6px; border-bottom:1px solid var(--rule-2); margin-bottom:8px; }
+  .text-panel{
+    flex:1; overflow-y:auto; max-height:60vh; padding:12px 14px;
+    background:var(--card); border:1px solid var(--rule); border-radius:3px;
+    font-family:var(--mono); font-size:12.5px; line-height:1.7;
+    white-space:pre-wrap; word-wrap:break-word;
+  }
+
+  /* marker highlights */
+  mark.m-meta{ background:rgba(230,126,34,.22); border-bottom:2px solid var(--c-meta); }
+  mark.m-verify{ background:rgba(39,174,96,.18); border-bottom:2px solid var(--c-verify); }
+  mark.m-struct{ background:rgba(41,128,185,.18); border-bottom:2px solid var(--c-struct); }
+  mark.m-form{ background:rgba(142,68,173,.16); border-bottom:2px solid var(--c-form); }
+  mark.m-tone{ background:rgba(232,67,147,.15); border-bottom:2px solid var(--c-tone); }
+  mark.m-frame{ background:rgba(192,57,43,.18); border-bottom:2px solid var(--c-frame); }
+  mark.m-opener{ background:rgba(141,110,99,.18); border-bottom:2px solid var(--c-opener); }
+  mark{ border-radius:2px; padding:0 1px; }
+
+  /* butterfly chart */
+  .butterfly{ margin-top:24px; }
+  .butterfly h3{ font-family:var(--mono); font-size:12px; letter-spacing:.09em; text-transform:uppercase;
+      color:var(--ink); margin:0 0 12px; }
+  .bf-row{ display:grid; grid-template-columns:1fr 120px 1fr; align-items:center; gap:0;
+           font-family:var(--mono); font-size:11px; margin-bottom:3px; height:20px; }
+  .bf-bar-left{ display:flex; justify-content:flex-end; }
+  .bf-bar-right{ display:flex; justify-content:flex-start; }
+  .bf-bar{ height:14px; border-radius:2px; min-width:1px; transition:width .3s; }
+  .bf-label{ text-align:center; font-size:10px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* status */
+  .status{ font-family:var(--mono); font-size:12px; color:var(--muted); padding:20px 0; font-style:italic; }
+
+  /* legend */
+  .legend{ display:flex; flex-wrap:wrap; gap:10px 18px; margin:10px 0 0; font-family:var(--mono); font-size:11px; }
+  .legend-item{ display:flex; align-items:center; gap:5px; }
+  .legend-swatch{ width:14px; height:10px; border-radius:2px; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="kicker">A Study in Machine Behaviour</div>
+  <h1>Case <span class="plain">Comparison</span></h1>
+  <p class="dek">两个模型在同一问题上的推理轨迹对比, marker 命中高亮显示。</p>
+  <a class="nav-link" href="/">← 返回总览</a>
+  <hr class="mast-rule"><hr class="mast-rule thin">
+  <div class="controls">
+    <div class="grp"><label class="sc">Task</label><select id="taskSel"></select></div>
+    <div class="grp"><label class="sc">Model A</label><select id="modelASel"></select></div>
+    <div class="grp"><label class="sc">Model B</label><select id="modelBSel"></select></div>
+    <div class="grp"><label class="sc">PID</label><select id="pidSel"></select></div>
+  </div>
+</header>
+<main>
+  <div class="legend" id="legend"></div>
+  <div id="status" class="status"></div>
+  <div class="compare" id="compareArea" style="display:none;">
+    <div class="panel-col">
+      <div class="panel-header" id="headerA">Model A</div>
+      <div class="text-panel" id="textA"></div>
+    </div>
+    <div class="panel-col">
+      <div class="panel-header" id="headerB">Model B</div>
+      <div class="text-panel" id="textB"></div>
+    </div>
+  </div>
+  <div class="butterfly" id="butterflyArea" style="display:none;">
+    <h3>Marker Counts (butterfly chart)</h3>
+    <div id="butterflyChart"></div>
+  </div>
+</main>
+<script>
+(function(){
+  const MARKER_GROUPS = {
+    meta: {color:'#e67e22', label:'meta'},
+    verify: {color:'#27ae60', label:'verify'},
+    struct: {color:'#2980b9', label:'struct'},
+    form: {color:'#8e44ad', label:'form'},
+    tone: {color:'#e84393', label:'tone'},
+    frame: {color:'#c0392b', label:'frame'},
+    opener: {color:'#8d6e63', label:'opener'},
+  };
+
+  const taskSel = document.getElementById('taskSel');
+  const modelASel = document.getElementById('modelASel');
+  const modelBSel = document.getElementById('modelBSel');
+  const pidSel = document.getElementById('pidSel');
+  const status = document.getElementById('status');
+  const compareArea = document.getElementById('compareArea');
+  const butterflyArea = document.getElementById('butterflyArea');
+
+  // Build legend
+  const legendEl = document.getElementById('legend');
+  Object.entries(MARKER_GROUPS).forEach(([g, info]) => {
+    const d = document.createElement('div');
+    d.className = 'legend-item';
+    d.innerHTML = '<div class="legend-swatch" style="background:'+info.color+'"></div>' + info.label;
+    legendEl.appendChild(d);
+  });
+
+  function markerGroup(name){ return (name.split(':')[0])||'meta'; }
+  function markerClass(name){ return 'm-' + markerGroup(name); }
+  function markerColor(name){ return (MARKER_GROUPS[markerGroup(name)]||MARKER_GROUPS.meta).color; }
+
+  // Fetch tasks
+  async function init(){
+    const r = await fetch('/api/tasks');
+    const d = await r.json();
+    d.tasks.forEach(t => { const o=document.createElement('option'); o.value=t; o.textContent=t; taskSel.appendChild(o); });
+    if(d.tasks.includes('reasoning_style')) taskSel.value='reasoning_style';
+    taskSel.addEventListener('change', loadModels);
+    modelASel.addEventListener('change', loadPids);
+    modelBSel.addEventListener('change', loadPids);
+    pidSel.addEventListener('change', loadDetail);
+    loadModels();
+  }
+
+  async function loadModels(){
+    modelASel.innerHTML='<option value="">--</option>';
+    modelBSel.innerHTML='<option value="">--</option>';
+    pidSel.innerHTML='<option value="">--</option>';
+    compareArea.style.display='none';
+    butterflyArea.style.display='none';
+    status.textContent='选择两个模型以加载共享案例...';
+    // Get model list via case/list with empty models
+    const r = await fetch('/api/case/list?task='+encodeURIComponent(taskSel.value)+'&model_a=&model_b=');
+    const d = await r.json();
+    (d.models||[]).forEach(m => {
+      const o1=document.createElement('option'); o1.value=m; o1.textContent=m; modelASel.appendChild(o1);
+      const o2=document.createElement('option'); o2.value=m; o2.textContent=m; modelBSel.appendChild(o2);
+    });
+  }
+
+  async function loadPids(){
+    pidSel.innerHTML='<option value="">--</option>';
+    compareArea.style.display='none';
+    butterflyArea.style.display='none';
+    const ma=modelASel.value, mb=modelBSel.value;
+    if(!ma||!mb||ma===mb){ status.textContent=ma===mb&&ma?'请选择两个不同的模型':'选择两个模型...'; return; }
+    status.textContent='正在加载共享案例列表...';
+    const r = await fetch('/api/case/list?task='+encodeURIComponent(taskSel.value)+'&model_a='+encodeURIComponent(ma)+'&model_b='+encodeURIComponent(mb));
+    const d = await r.json();
+    const pids = d.pids||[];
+    if(!pids.length){ status.textContent='没有共享案例。'; return; }
+    status.textContent=pids.length+' 个共享案例, 选择一个查看详情。';
+    pids.forEach(p => {
+      const o=document.createElement('option'); o.value=p.pid;
+      o.textContent=p.pid.substring(0,20)+(p.category?' ['+p.category+']':'')+' cos='+p.cosine.toFixed(3);
+      pidSel.appendChild(o);
+    });
+  }
+  async function loadDetail(){
+    const pid=pidSel.value;
+    if(!pid){ compareArea.style.display='none'; butterflyArea.style.display='none'; return; }
+    status.textContent='加载案例详情...';
+    const ma=modelASel.value, mb=modelBSel.value;
+    const r=await fetch('/api/case/detail?task='+encodeURIComponent(taskSel.value)+'&model_a='+encodeURIComponent(ma)+'&model_b='+encodeURIComponent(mb)+'&pid='+encodeURIComponent(pid));
+    const d=await r.json();
+    if(d.error){ status.textContent='Error: '+d.error; return; }
+    status.textContent='PID: '+d.pid+(d.category?' | Category: '+d.category:'');
+    document.getElementById('headerA').textContent=ma;
+    document.getElementById('headerB').textContent=mb;
+    document.getElementById('textA').innerHTML=renderAnnotated(d.model_a.reasoning, d.model_a.annotations);
+    document.getElementById('textB').innerHTML=renderAnnotated(d.model_b.reasoning, d.model_b.annotations);
+    compareArea.style.display='';
+    renderButterfly(d.model_a.counts, d.model_b.counts, ma, mb);
+    butterflyArea.style.display='';
+  }
+
+  function renderAnnotated(text, annotations){
+    if(!annotations||!annotations.length) return escapeHtml(text);
+    // Sort by start, handle overlaps: pick first occurrence at each position
+    const sorted = annotations.slice().sort((a,b)=>a.start-b.start||b.end-a.end);
+    let result='', lastEnd=0;
+    for(const ann of sorted){
+      if(ann.start < lastEnd) continue; // skip overlap
+      if(ann.start > lastEnd) result += escapeHtml(text.slice(lastEnd, ann.start));
+      const cls = markerClass(ann.marker);
+      result += '<mark class="'+cls+'" title="'+escapeHtml(ann.marker)+'">' + escapeHtml(text.slice(ann.start, ann.end)) + '</mark>';
+      lastEnd = ann.end;
+    }
+    if(lastEnd < text.length) result += escapeHtml(text.slice(lastEnd));
+    return result;
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderButterfly(countsA, countsB, nameA, nameB){
+    const chart = document.getElementById('butterflyChart');
+    chart.innerHTML='';
+    // Collect all markers from both
+    const allMarkers = new Set([...Object.keys(countsA), ...Object.keys(countsB)]);
+    const markers = Array.from(allMarkers).sort();
+    const maxVal = Math.max(1, ...markers.map(m=>Math.max(countsA[m]||0, countsB[m]||0)));
+
+    markers.forEach(m => {
+      const va=countsA[m]||0, vb=countsB[m]||0;
+      const color = markerColor(m);
+      const row = document.createElement('div');
+      row.className='bf-row';
+      const pctA = (va/maxVal*100).toFixed(1);
+      const pctB = (vb/maxVal*100).toFixed(1);
+      row.innerHTML =
+        '<div class="bf-bar-left"><div class="bf-bar" style="width:'+pctA+'%;background:'+color+'" title="'+nameA+': '+va+'"></div><span class="mono" style="font-size:10px;margin-left:4px;color:'+color+'">'+va+'</span></div>'+
+        '<div class="bf-label" title="'+m+'">'+m.split(':')[1]+'</div>'+
+        '<div class="bf-bar-right"><span class="mono" style="font-size:10px;margin-right:4px;color:'+color+'">'+vb+'</span><div class="bf-bar" style="width:'+pctB+'%;background:'+color+'" title="'+nameB+': '+vb+'"></div></div>';
+      chart.appendChild(row);
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

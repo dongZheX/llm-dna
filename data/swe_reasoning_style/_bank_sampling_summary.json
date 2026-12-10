@@ -1,0 +1,93 @@
+{
+  "source_dataset": "rasdani/github-patches-genesys-agentless-prompt",
+  "input_rows": 67511,
+  "eligible_rows": 63045,
+  "selected_rows": 300,
+  "seed": 20260722,
+  "filters": {
+    "max_prompt_len_chars": 120000,
+    "max_diff_len_chars": 25000,
+    "requires_nonempty_prompt": true,
+    "requires_nonempty_golden_diff": true,
+    "requires_changed_files_at_least": 1
+  },
+  "diversity_policy": "balanced round-robin over prompt_len_bin x patch_changed_lines_bin x changed_file_count_bin with repo cap=1",
+  "unique_repos": 300,
+  "prompt_bins": {
+    "p_long_20k_50k": 74,
+    "p_short_le8k": 79,
+    "p_medium_8k_20k": 72,
+    "p_xlong_50k_120k": 75
+  },
+  "patch_bins": {
+    "d_tiny_le5": 74,
+    "d_small_6_20": 75,
+    "d_medium_21_80": 74,
+    "d_large_81plus": 77
+  },
+  "file_bins": {
+    "f_1": 98,
+    "f_2": 103,
+    "f_3plus": 99
+  },
+  "strata": {
+    "p_long_20k_50k|d_tiny_le5|f_1": 6,
+    "p_short_le8k|d_tiny_le5|f_2": 7,
+    "p_medium_8k_20k|d_tiny_le5|f_2": 7,
+    "p_long_20k_50k|d_small_6_20|f_1": 6,
+    "p_long_20k_50k|d_tiny_le5|f_2": 7,
+    "p_medium_8k_20k|d_tiny_le5|f_1": 6,
+    "p_short_le8k|d_tiny_le5|f_1": 6,
+    "p_medium_8k_20k|d_small_6_20|f_2": 6,
+    "p_medium_8k_20k|d_tiny_le5|f_3plus": 3,
+    "p_long_20k_50k|d_tiny_le5|f_3plus": 7,
+    "p_medium_8k_20k|d_small_6_20|f_1": 6,
+    "p_short_le8k|d_small_6_20|f_2": 7,
+    "p_xlong_50k_120k|d_tiny_le5|f_2": 7,
+    "p_short_le8k|d_small_6_20|f_1": 6,
+    "p_short_le8k|d_small_6_20|f_3plus": 7,
+    "p_long_20k_50k|d_medium_21_80|f_1": 6,
+    "p_short_le8k|d_medium_21_80|f_3plus": 7,
+    "p_long_20k_50k|d_small_6_20|f_2": 6,
+    "p_xlong_50k_120k|d_small_6_20|f_1": 6,
+    "p_short_le8k|d_tiny_le5|f_3plus": 5,
+    "p_long_20k_50k|d_medium_21_80|f_2": 6,
+    "p_medium_8k_20k|d_small_6_20|f_3plus": 7,
+    "p_short_le8k|d_medium_21_80|f_1": 6,
+    "p_long_20k_50k|d_small_6_20|f_3plus": 6,
+    "p_xlong_50k_120k|d_tiny_le5|f_3plus": 7,
+    "p_xlong_50k_120k|d_small_6_20|f_3plus": 6,
+    "p_medium_8k_20k|d_medium_21_80|f_1": 6,
+    "p_medium_8k_20k|d_medium_21_80|f_2": 6,
+    "p_xlong_50k_120k|d_medium_21_80|f_2": 6,
+    "p_short_le8k|d_large_81plus|f_1": 7,
+    "p_short_le8k|d_medium_21_80|f_2": 7,
+    "p_xlong_50k_120k|d_medium_21_80|f_3plus": 6,
+    "p_short_le8k|d_large_81plus|f_2": 7,
+    "p_long_20k_50k|d_medium_21_80|f_3plus": 6,
+    "p_short_le8k|d_large_81plus|f_3plus": 7,
+    "p_medium_8k_20k|d_medium_21_80|f_3plus": 6,
+    "p_medium_8k_20k|d_large_81plus|f_2": 6,
+    "p_medium_8k_20k|d_large_81plus|f_1": 6,
+    "p_long_20k_50k|d_large_81plus|f_2": 6,
+    "p_long_20k_50k|d_large_81plus|f_1": 6,
+    "p_medium_8k_20k|d_large_81plus|f_3plus": 7,
+    "p_xlong_50k_120k|d_medium_21_80|f_1": 6,
+    "p_long_20k_50k|d_large_81plus|f_3plus": 6,
+    "p_xlong_50k_120k|d_small_6_20|f_2": 6,
+    "p_xlong_50k_120k|d_tiny_le5|f_1": 6,
+    "p_xlong_50k_120k|d_large_81plus|f_1": 7,
+    "p_xlong_50k_120k|d_large_81plus|f_2": 6,
+    "p_xlong_50k_120k|d_large_81plus|f_3plus": 6
+  },
+  "prompt_len": {
+    "min": 1731,
+    "max": 115481,
+    "mean": 32100.62
+  },
+  "patch_changed_lines": {
+    "min": 1,
+    "max": 398,
+    "mean": 49.44
+  }
+}

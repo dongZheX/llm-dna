@@ -1,0 +1,29 @@
+# 示例: whoareyou —— 模型人设/身份指纹 (openai 兼容档)
+# 探针是"完整对话"(system 设定 / assistant prefill 打穿 / 多轮诱导 / tool schema),
+# 由 scripts/probes/whoareyou.py 采集 (通用 run 只能发单条 user turn, 表达不了这些结构)。
+# 思考关闭: 要的是人设回答而非思考轨迹, 且关思考才能让 Claude 接受 assistant prefill。
+#
+# 跑法:
+#   python scripts/build_whoareyou_bank.py                 # 生成 368 条探针 bank
+#   python scripts/probes/whoareyou.py --models <name> --concurrency 8
+#   python -m ai_fingerprint analyze --task whoareyou      # 分类身份 + 指纹 + 图
+name: example-thinking-openai
+model_id: provider/some-model
+task: whoareyou
+endpoint:
+  base_url: https://api.example.com/v1
+  api_key: ""                       # 若用 Authorization 头则留空
+  style: openai                     # openai | anthropic | gemini_native 均支持
+  source: example
+  headers:
+    Authorization: "Bearer YOUR_KEY_HERE"
+
+overrides:
+  temperature: 1.0
+  max_tokens: 800                   # 身份回答短; 但留余量: 某些模型(如 kimi-k3)忽略
+                                    #   reasoning:off 仍会思考, 预算太小会把 token 耗在思考上→空回答
+  concurrency: 8
+  max_retries: 5
+  # anthropic 档 (Claude): style 改 anthropic, base_url 用 anthropic 原生 /v1 ;
+  #   采集器自动把 system 放顶层、把 openai 工具 schema 转 anthropic 格式、关思考以支持 prefill。
+  # gemini_native 档: system 会折进首个 user turn (最小适配)。
