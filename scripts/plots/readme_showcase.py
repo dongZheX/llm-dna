@@ -13,6 +13,7 @@ Outputs (figures/readme/):
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import matplotlib
@@ -23,6 +24,7 @@ from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import FancyBboxPatch
 import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy.stats import pearsonr, spearmanr
 from sklearn.manifold import MDS
 
@@ -138,6 +140,307 @@ def add_footer(fig, note: str):
     fig.text(0.032, 0.015, note, fontsize=8.3, color=SUBTLE)
     fig.text(0.968, 0.015, "llm-dna  ·  black-box behavioral signatures",
              fontsize=8.3, color=SUBTLE, ha="right", family="monospace")
+
+
+def _load_font(kind: str, size: int, weight: str = "Bold") -> ImageFont.FreeTypeFont:
+    """Resolve Geist / Geist Mono dynamically with portable fallbacks."""
+    home = Path.home()
+    candidates = {
+        "sans": [
+            home / ".local/share/fonts/last_boring_slide/geist-latin.ttf",
+            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+            Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
+        ],
+        "mono": [
+            home / ".local/share/fonts/last_boring_slide/GeistMono-latin.ttf",
+            home / ".local/share/fonts/last_boring_slide/jbmono700.ttf",
+            Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"),
+        ],
+    }
+    for p in candidates[kind]:
+        if p.exists():
+            f = ImageFont.truetype(str(p), size)
+            try:
+                f.set_variation_by_name(weight)
+            except Exception:
+                pass
+            return f
+    return ImageFont.load_default()
+
+
+# =========================================================================== #
+# FIGURE 0: Iconic Hero Logo Banner (figures/readme/banner.png)
+# =========================================================================== #
+def plot_00_hero_banner():
+    W, H = 2400, 680
+    # 1. Deep obsidian backdrop + subtle radial ambient glows (NumPy float canvas)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    xn, yn = xx / W, yy / H
+
+    base = np.zeros((H, W, 3), dtype=np.float32)
+    base[:, :, 0] = 10.0
+    base[:, :, 1] = 15.0
+    base[:, :, 2] = 24.0
+
+    # Ambient glowing blooms behind helix and wordmark
+    g1 = np.exp(-(((xn - 0.72) / 0.28) ** 2 + ((yn - 0.48) / 0.55) ** 2))
+    g2 = np.exp(-(((xn - 0.88) / 0.20) ** 2 + ((yn - 0.34) / 0.42) ** 2))
+    g3 = np.exp(-(((xn - 0.22) / 0.24) ** 2 + ((yn - 0.52) / 0.50) ** 2))
+    g4 = np.exp(-(((xn - 0.54) / 0.18) ** 2 + ((yn - 0.65) / 0.45) ** 2))
+
+    # Cyan (#22D3EE), Rose (#F43F5E), Emerald (#34D399), Violet (#C084FC)
+    base += g1[:, :, None] * np.array([12.0, 48.0, 68.0])
+    base += g2[:, :, None] * np.array([58.0, 14.0, 34.0])
+    base += g3[:, :, None] * np.array([10.0, 26.0, 46.0])
+    base += g4[:, :, None] * np.array([14.0, 42.0, 38.0])
+
+    # Subtle architectural dot-grid matrix
+    dot_mask = ((xx.astype(int) % 36 == 18) & (yy.astype(int) % 36 == 18)).astype(np.float32)
+    dot_fade = np.clip(1.0 - 0.55 * np.abs(yn - 0.5) * 2.0, 0.25, 1.0)
+    base += (dot_mask * dot_fade)[:, :, None] * np.array([28.0, 38.0, 54.0])
+
+    img = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
+
+    # 2. Subtle behavioral barcode spectrogram along the lower right edge
+    spec = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(spec)
+    rng = np.random.default_rng(2026)
+    bar_palette = [
+        (34, 211, 238), (52, 211, 153), (255, 107, 107),
+        (251, 191, 36), (192, 132, 252), (96, 165, 250),
+    ]
+    for bx in range(1060, W - 56, 16):
+        # Concentrate peaks around iconic attractor rhythm
+        t_pos = (bx - 1060) / (W - 1116)
+        envelope = 0.25 + 0.75 * math.exp(-((t_pos - 0.55) / 0.38) ** 2)
+        bh = int((14 + rng.exponential(22)) * envelope)
+        bh = min(bh, 82)
+        col = bar_palette[int(rng.integers(0, len(bar_palette)))]
+        alpha = int(22 + 38 * (bh / 82.0))
+        sd.rectangle([bx, H - 38 - bh, bx + 5, H - 38], fill=(*col, alpha))
+    img = Image.alpha_composite(img, spec)
+
+    # 3. 3D Luminous Double Helix (flowing horizontally across the right half)
+    # Render onto separate glow + crisp layers for authentic luminous bloom
+    glow_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    crisp_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow_layer)
+    cd = ImageDraw.Draw(crisp_layer)
+
+    hx0, hx1 = 1090, 2340
+    h_cy = 335.0
+    amp_y = 148.0
+    n_seg = 240
+    cycles = 2.35
+    tilt = -0.055  # subtle dynamic upward sweep
+
+    def helix_pt(u: float, phase: float):
+        x = hx0 + u * (hx1 - hx0)
+        theta = u * cycles * 2.0 * math.pi + phase
+        y = h_cy + math.sin(theta) * amp_y + (u - 0.5) * (hx1 - hx0) * tilt
+        z = math.cos(theta)  # -1 (back) to +1 (front)
+        return x, y, z
+
+    # Color gradient along helix: Cyan -> Emerald -> Amber -> Coral -> Violet
+    stops = np.array([
+        [34, 211, 238],
+        [52, 211, 153],
+        [96, 165, 250],
+        [251, 191, 36],
+        [255, 107, 107],
+        [192, 132, 252],
+    ], dtype=float)
+
+    def grad_color(u: float):
+        pos = np.clip(u, 0.0, 1.0) * (len(stops) - 1)
+        i = min(int(pos), len(stops) - 2)
+        f = pos - i
+        rgb = stops[i] * (1 - f) + stops[i + 1] * f
+        return tuple(int(c) for c in rgb)
+
+    # Collect depth-sorted primitives: rungs + backbone segments + nodes
+    primitives = []
+
+    # Rungs (base-pair bridges connecting strand A and strand B)
+    n_rungs = 30
+    for k in range(n_rungs):
+        u = (k + 0.5) / n_rungs
+        x1, y1, z1 = helix_pt(u, 0.0)
+        x2, y2, z2 = helix_pt(u, math.pi)
+        zm = 0.5 * (z1 + z2)
+        # Fade gently at left & right ends
+        edge_fade = min(1.0, u / 0.12) * min(1.0, (1.0 - u) / 0.08)
+        col = grad_color(u)
+        primitives.append((zm - 0.05, "rung", (x1, y1, x2, y2, col, edge_fade, abs(y2 - y1))))
+
+    # Backbone strand segments (strand 0 = Cyan-Emerald-Coral, strand 1 = Sky-Violet-Amber)
+    for strand, phase in ((0, 0.0), (1, math.pi)):
+        for s in range(n_seg):
+            u0 = s / n_seg
+            u1 = (s + 1) / n_seg
+            x0, y0, z0 = helix_pt(u0, phase)
+            x1, y1, z1 = helix_pt(u1, phase)
+            zm = 0.5 * (z0 + z1)
+            edge_fade = min(1.0, u0 / 0.10) * min(1.0, (1.0 - u1) / 0.07)
+            col = grad_color(u0 if strand == 0 else (0.15 + 0.85 * u0))
+            primitives.append((zm, "strand", (x0, y0, x1, y1, zm, col, edge_fade)))
+
+    # Glowing base-pair attachment nodes
+    for k in range(n_rungs):
+        u = (k + 0.5) / n_rungs
+        edge_fade = min(1.0, u / 0.12) * min(1.0, (1.0 - u) / 0.08)
+        col = grad_color(u)
+        for phase in (0.0, math.pi):
+            xn_p, yn_p, zn_p = helix_pt(u, phase)
+            primitives.append((zn_p + 0.08, "node", (xn_p, yn_p, zn_p, col, edge_fade)))
+
+    primitives.sort(key=lambda item: item[0])
+
+    for _, kind, data in primitives:
+        if kind == "rung":
+            x1, y1, x2, y2, col, fade, span = data
+            # Only draw rungs nicely when strands have visible vertical span
+            if span < 12:
+                continue
+            a_glow = int(75 * fade)
+            a_core = int(145 * fade)
+            # Split rung into two halves with a subtle luminous midpoint split (DNA base pair)
+            mx, my = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
+            gd.line([(x1, y1), (x2, y2)], fill=(*col, a_glow), width=9)
+            cd.line([(x1, y1), (mx, my)], fill=(*col, a_core), width=3)
+            cd.line([(mx, my), (x2, y2)], fill=(226, 232, 240, int(115 * fade)), width=3)
+            cd.ellipse([mx - 3, my - 3, mx + 3, my + 3], fill=(248, 250, 252, int(165 * fade)))
+        elif kind == "strand":
+            x0, y0, x1, y1, zm, col, fade = data
+            depth = 0.5 * (zm + 1.0)  # 0 (back) .. 1 (front)
+            w_core = max(2, int(3.0 + 7.5 * depth))
+            w_glow = max(6, int(10.0 + 18.0 * depth))
+            a_glow = int((35 + 105 * depth) * fade)
+            a_core = int((75 + 180 * depth) * fade)
+            gd.line([(x0, y0), (x1, y1)], fill=(*col, a_glow), width=w_glow)
+            cd.line([(x0, y0), (x1, y1)], fill=(*col, a_core), width=w_core)
+            if depth > 0.55:
+                cd.line([(x0, y0), (x1, y1)], fill=(255, 255, 255, int(90 * (depth - 0.55) / 0.45 * fade)),
+                        width=max(1, w_core // 3))
+        elif kind == "node":
+            nx, ny, zn, col, fade = data
+            depth = 0.5 * (zn + 1.0)
+            r_glow = 8 + 11 * depth
+            r_core = 3.2 + 4.8 * depth
+            gd.ellipse([nx - r_glow, ny - r_glow, nx + r_glow, ny + r_glow],
+                       fill=(*col, int((45 + 135 * depth) * fade)))
+            cd.ellipse([nx - r_core, ny - r_core, nx + r_core, ny + r_core],
+                       fill=(*col, int((110 + 145 * depth) * fade)))
+            if depth > 0.45:
+                r_hi = r_core * 0.48
+                cd.ellipse([nx - r_hi, ny - r_hi, nx + r_hi, ny + r_hi],
+                           fill=(255, 255, 255, int(220 * fade)))
+
+    glow_blurred = glow_layer.filter(ImageFilter.GaussianBlur(radius=14))
+    img = Image.alpha_composite(img, glow_blurred)
+    img = Image.alpha_composite(img, crisp_layer)
+
+    # 4. Left-side dark legibility scrim so typography pops with razor clarity
+    scrim = np.zeros((H, W, 4), dtype=np.uint8)
+    s_alpha = np.clip((0.50 - xn) / 0.14, 0.0, 1.0) * 165.0
+    scrim[:, :, 0] = 10
+    scrim[:, :, 1] = 15
+    scrim[:, :, 2] = 24
+    scrim[:, :, 3] = s_alpha.astype(np.uint8)
+    img = Image.alpha_composite(img, Image.fromarray(scrim, mode="RGBA"))
+
+    # 5. Crisp Emblem Mark + Geist Typography ("llm-dna")
+    draw = ImageDraw.Draw(img)
+    left_x = 108
+
+    # Mini geometric DNA emblem icon + tracked mono kicker
+    ey = 122
+    # Clean 3-bar mini helix icon next to kicker
+    for idx_b, (bx_off, bh_half, bcol) in enumerate([
+        (0, 14, (34, 211, 238)),
+        (11, 20, (52, 211, 153)),
+        (22, 10, (251, 191, 36)),
+        (33, 18, (244, 63, 94)),
+    ]):
+        draw.rounded_rectangle(
+            [left_x + bx_off, ey - bh_half, left_x + bx_off + 6, ey + bh_half],
+            radius=3, fill=(*bcol, 245),
+        )
+    f_kicker = _load_font("mono", 25, "SemiBold")
+    draw.text((left_x + 56, ey - 14), "BLACK-BOX BEHAVIORAL FINGERPRINTING",
+              font=f_kicker, fill=(56, 189, 248, 245))
+
+    # Hero Wordmark: "llm" (crisp white) + "-" (sky) + "dna" (smooth cyan -> emerald -> rose gradient)
+    f_logo = _load_font("sans", 168, "Bold")
+    word_y = 172
+    w_llm = draw.textbbox((0, 0), "llm", font=f_logo)[2]
+    w_dash = draw.textbbox((0, 0), "-", font=f_logo)[2]
+    w_dna = draw.textbbox((0, 0), "dna", font=f_logo)[2]
+
+    # Subtle ambient glow behind "dna"
+    dna_x = left_x + w_llm + w_dash - 4
+    dna_glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dg = ImageDraw.Draw(dna_glow)
+    dg.text((dna_x, word_y), "dna", font=f_logo, fill=(34, 211, 238, 95))
+    img = Image.alpha_composite(img, dna_glow.filter(ImageFilter.GaussianBlur(radius=18)))
+    draw = ImageDraw.Draw(img)
+
+    # Render "llm" and "-"
+    draw.text((left_x, word_y), "llm", font=f_logo, fill=(248, 250, 252, 255))
+    draw.text((left_x + w_llm - 2, word_y), "-", font=f_logo, fill=(100, 116, 139, 245))
+
+    # Render gradient-filled "dna" via alpha mask
+    mask_img = Image.new("L", (W, H), 0)
+    md = ImageDraw.Draw(mask_img)
+    md.text((dna_x, word_y), "dna", font=f_logo, fill=255)
+
+    grad_arr = np.zeros((H, W, 3), dtype=np.uint8)
+    u_dna = np.clip((xx - dna_x) / max(1.0, float(w_dna)), 0.0, 1.0)
+    # 3-stop horizontal gradient: Cyan (#22D3EE) -> Emerald (#34D399) -> Rose (#FB7185)
+    c_a = np.array([34.0, 211.0, 238.0])
+    c_b = np.array([52.0, 211.0, 153.0])
+    c_c = np.array([251.0, 113.0, 133.0])
+    u1 = np.clip(u_dna * 2.0, 0.0, 1.0)[:, :, None]
+    u2 = np.clip((u_dna - 0.5) * 2.0, 0.0, 1.0)[:, :, None]
+    rgb_grad = np.where(u_dna[:, :, None] < 0.5, c_a * (1 - u1) + c_b * u1, c_b * (1 - u2) + c_c * u2)
+    grad_arr[:, :, :] = np.clip(rgb_grad, 0, 255).astype(np.uint8)
+    grad_rgba = Image.fromarray(grad_arr, mode="RGB").convert("RGBA")
+    grad_rgba.putalpha(mask_img)
+    img = Image.alpha_composite(img, grad_rgba)
+    draw = ImageDraw.Draw(img)
+
+    # Subtitle
+    f_sub = _load_font("sans", 34, "Regular")
+    draw.text((left_x + 4, 386), "API verification & model lineage from outputs alone.",
+              font=f_sub, fill=(168, 181, 198, 245))
+
+    # Sleek dark stat capsules (refined hairline pills — zero badge-wall clutter)
+    f_pill = _load_font("mono", 22, "Medium")
+    pills = [
+        ("68 models",             (56, 189, 248)),
+        ("8 probes",              (52, 211, 153)),
+        ("24,694 thinking traces",(251, 113, 133)),
+        ("marker + embedding",    (251, 191, 36)),
+    ]
+    px = left_x + 4
+    py = 472
+    for label, dot_col in pills:
+        tw = draw.textbbox((0, 0), label, font=f_pill)[2]
+        pw = tw + 56
+        ph = 48
+        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=24,
+                               fill=(19, 27, 40, 225), outline=(45, 58, 78, 235), width=2)
+        draw.ellipse([px + 18, py + 18, px + 30, py + 30], fill=(*dot_col, 245))
+        draw.text((px + 40, py + 11), label, font=f_pill, fill=(226, 232, 240, 245))
+        px += pw + 16
+
+    # Subtle outer rounded frame for clean presentation on both GitHub Light & Dark modes
+    draw.rounded_rectangle([6, 6, W - 7, H - 7], radius=28,
+                           outline=(42, 54, 72, 220), width=3)
+
+    out_path = OUT / "banner.png"
+    img.convert("RGB").save(out_path, optimize=True)
+    print(f"✓ {out_path}")
 
 
 # =========================================================================== #
@@ -945,6 +1248,7 @@ def plot_04_random_attractor_barcode():
 
 
 def main():
+    plot_00_hero_banner()
     plot_01_lineage_constellation()
     plot_02_probe_hierarchy_validation()
     plot_03_thinking_dna_fingerprints()

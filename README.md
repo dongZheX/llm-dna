@@ -1,6 +1,13 @@
-# llm-dna
+<p align="center">
+  <img src="figures/readme/banner.png" alt="llm-dna — black-box behavioral fingerprinting for LLMs" width="100%" />
+</p>
 
-Black-box behavioral fingerprinting for LLMs across 68 models and 8 probes.
+<p align="center">
+  <a href="#main-observations">Findings</a> &nbsp;·&nbsp;
+  <a href="#design">Probes</a> &nbsp;·&nbsp;
+  <a href="#usage">Usage</a> &nbsp;·&nbsp;
+  <a href="docs/REPORT.md">Technical Report</a>
+</p>
 
 The idea is simple: aligned models sampled at `temperature=1.0` do not behave uniformly. Post-training, decoding, and synthetic data recipes leave stable, model-specific habits across everything from random number draws to how a model structures its chain of thought. Those habits are useful for two practical problems:
 
